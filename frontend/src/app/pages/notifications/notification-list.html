@@ -1,0 +1,46 @@
+<header class="heading">
+  <h2>Notifications</h2>
+  <div class="actions">
+    <button class="btn btn-quiet" type="button" [disabled]="loading() || saving()" (click)="load()">
+      Actualiser
+    </button>
+    <button class="btn btn-primary" type="button" [disabled]="loading() || saving() || !hasUnread()" (click)="readAll()">
+      Tout marquer comme lu
+    </button>
+  </div>
+</header>
+
+@if (error(); as message) {
+  <p class="alert alert-error" role="alert">{{ message }}</p>
+}
+@if (loading()) {
+  <p role="status">Chargement des notifications…</p>
+}
+
+@if (notifications(); as items) {
+  @if (items.length === 0) {
+    <p>Aucune notification pour le moment.</p>
+  } @else {
+    <ul class="inbox surface" [attr.aria-busy]="loading() || saving()">
+      @for (item of items; track item.id) {
+        @let link = destination(item);
+        <li class="notification" [class.unread]="!item.read">
+          <div>
+            <p class="message">{{ item.message }}</p>
+            <p class="meta">
+              <time [attr.datetime]="item.createdAt">{{ item.createdAt | date: 'dd/MM/yyyy à HH:mm' }}</time>
+              @if (!item.read) { <span class="badge badge-type">Non lue</span> }
+            </p>
+          </div>
+          @if (!item.read) {
+            <button class="btn btn-quiet" type="button" [disabled]="loading() || saving()" (click)="read(item)">
+              {{ link ? 'Ouvrir' : 'Marquer comme lue' }}
+            </button>
+          } @else if (link) {
+            <a class="btn btn-quiet" [routerLink]="link">Ouvrir</a>
+          }
+        </li>
+      }
+    </ul>
+  }
+}

@@ -1,0 +1,17 @@
+.heading, .actions, .notification, .meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.heading, .notification { justify-content: space-between; }
+.inbox { padding: 0; list-style: none; overflow: hidden; }
+.notification { padding: 1rem 1.25rem; }
+.notification + .notification { border-top: 1px solid var(--trait); }
+.notification > div { flex: 1 1 16rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.notification.unread { background: #f7f8fd; }
+.notification.unread .message { font-weight: 700; }
+.message { margin: 0; }
+.meta { margin: 0.3rem 0 0; color: var(--encre-douce); font-size: 0.875rem; }
+a.btn { text-decoration: none; }

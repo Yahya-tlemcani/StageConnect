@@ -1,0 +1,110 @@
+<a routerLink="/applications">Retour aux candidatures</a>
+
+@if (loadError(); as message) {
+  <p class="alert alert-error" role="alert">{{ message }}</p>
+} @else if (application(); as current) {
+  <section class="surface panel" aria-labelledby="application-title">
+    <h2 id="application-title">{{ current.offerTitle }}</h2>
+    <p class="meta">{{ current.companyName }} · Déposée le {{ current.createdAt | date: 'dd/MM/yyyy' }}</p>
+    <p><span class="badge">{{ statusLabels[current.status] }}</span></p>
+    @if (!isStudent) {
+      <p>{{ current.studentName }} · <a [href]="'mailto:' + current.studentEmail">{{ current.studentEmail }}</a></p>
+    }
+    @if (current.coverLetter; as coverLetter) {
+      <h3>Lettre de motivation</h3>
+      <p class="paragraphs">{{ coverLetter }}</p>
+    }
+    <div class="actions">
+      <a [routerLink]="['/offers', current.offerId]">Voir l’offre</a>
+      @if (current.hasCv) {
+        <button class="btn btn-quiet" type="button" [disabled]="downloading()" (click)="downloadCv(current.id)">
+          {{ downloading() ? 'Téléchargement…' : 'Télécharger le CV' }}
+        </button>
+      }
+    </div>
+    @if (cvError(); as message) {
+      <p class="alert alert-error" role="alert">{{ message }}</p>
+    }
+  </section>
+
+  @if (notice(); as message) {
+    <p class="alert alert-success" role="status">{{ message }}</p>
+  }
+  @if (actionError(); as message) {
+    <p class="alert alert-error" role="alert">{{ message }}</p>
+  }
+
+  @if (nextStatuses().length && canManage) {
+    <section class="surface panel" aria-labelledby="status-title">
+      <h3 id="status-title">Modifier le statut</h3>
+      <form (ngSubmit)="saveStatus(current)">
+        <div class="field">
+          <label for="application-status">Nouveau statut</label>
+          <select id="application-status" name="status" [(ngModel)]="selectedStatus" [disabled]="saving()">
+            <option value="">Choisir un statut</option>
+            @for (status of nextStatuses(); track status) {
+              <option [value]="status">{{ statusLabels[status] }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="application-comment">
+            {{ selectedStatus === 'REJECTED' ? 'Motif du refus (obligatoire)' : 'Commentaire (facultatif)' }}
+          </label>
+          <textarea id="application-comment" name="comment" rows="3" maxlength="1000"
+                    [(ngModel)]="comment" [required]="selectedStatus === 'REJECTED'" [disabled]="saving()"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit" [disabled]="saving() || !selectedStatus">
+          Enregistrer le statut
+        </button>
+      </form>
+    </section>
+  } @else if (nextStatuses().length && isStudent) {
+    <div class="actions">
+      @if (confirmingWithdrawal()) {
+        <span>Confirmer le retrait de cette candidature ?</span>
+        <button class="btn btn-danger" type="button" [disabled]="saving()" (click)="withdraw(current)">
+          Confirmer le retrait
+        </button>
+        <button class="btn btn-quiet" type="button" [disabled]="saving()" (click)="confirmingWithdrawal.set(false)">
+          Annuler
+        </button>
+      } @else {
+        <button class="btn btn-quiet danger" type="button" (click)="confirmingWithdrawal.set(true)">
+          Retirer ma candidature
+        </button>
+      }
+    </div>
+  }
+
+  <section class="surface panel" aria-labelledby="history-title">
+    <h3 id="history-title">Historique</h3>
+    @if (historyError(); as message) {
+      <p class="alert alert-error" role="alert">{{ message }}</p>
+      <button class="btn btn-quiet" type="button" (click)="loadHistory(current.id)">Réessayer</button>
+    } @else if (history(); as entries) {
+      @if (entries.length) {
+        <ol>
+          @for (entry of entries; track entry.id) {
+            <li class="history-entry">
+              @if (entry.fromStatus) {
+                {{ statusLabels[entry.fromStatus] }} →
+              }
+              <strong>{{ statusLabels[entry.toStatus] }}</strong>
+              <p class="meta">{{ entry.date | date: 'dd/MM/yyyy HH:mm' }} · {{ entry.actorName }}</p>
+              @if (entry.comment) {
+                <p class="meta paragraphs">{{ entry.comment }}</p>
+              }
+            </li>
+          }
+        </ol>
+      } @else {
+        <p>Aucun événement enregistré.</p>
+      }
+    } @else {
+      <p role="status">Chargement de l’historique…</p>
+    }
+  </section>
+} @else {
+  <p role="status">Chargement de la candidature…</p>
+}

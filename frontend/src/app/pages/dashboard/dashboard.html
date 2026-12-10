@@ -1,0 +1,67 @@
+<h2>Tableau de bord</h2>
+
+@if (loading()) {
+  <p role="status">Chargement du tableau de bord…</p>
+} @else if (error(); as message) {
+  <p class="alert alert-error" role="alert">{{ message }}</p>
+  <button class="btn btn-quiet" type="button" (click)="load()">Réessayer</button>
+} @else if (data(); as dashboard) {
+  <dl class="indicators" aria-label="Indicateurs du tableau de bord">
+    @for (indicator of dashboard.indicators; track indicator.key) {
+      <div class="surface indicator">
+        <dt>{{ indicator.label }}</dt>
+        <dd>{{ indicator.value | number }}</dd>
+      </div>
+    }
+  </dl>
+
+  <div class="charts">
+    <section class="surface chart" aria-labelledby="dashboard-month-title">
+      <h3 id="dashboard-month-title">Candidatures par mois</h3>
+
+      @if (months().length) {
+        <ol class="months" role="list">
+          @for (month of months(); track month.label) {
+            <li>
+              <time class="month-label" [attr.datetime]="month.label">
+                <span>{{ month.label + '-01' | date: 'MMM' }}</span>
+                <span>{{ month.label + '-01' | date: 'yyyy' }}</span>
+              </time>
+              <div class="column" aria-hidden="true">
+                <span class="month-bar" [style.height.%]="month.percent"></span>
+              </div>
+              <span class="month-value">{{ month.value | number }}</span>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="empty">Aucune donnée mensuelle disponible.</p>
+      }
+    </section>
+
+    @for (chart of breakdowns(); track chart.id) {
+      <section class="surface chart" [class.ranking]="chart.id === 'offers'"
+               [attr.aria-labelledby]="'dashboard-' + chart.id + '-title'">
+        <h3 [id]="'dashboard-' + chart.id + '-title'">{{ chart.title }}</h3>
+
+        @if (chart.bars.length) {
+          <ul class="bars" role="list">
+            @for (bar of chart.bars; track bar.label) {
+              <li>
+                <div class="bar-label">
+                  <span>{{ chart.id === 'status' ? (statusLabels[bar.label] ?? bar.label) : bar.label }}</span>
+                  <strong>{{ bar.value | number }}</strong>
+                </div>
+                <div class="track" aria-hidden="true">
+                  <span class="bar-fill" [style.width.%]="bar.percent"></span>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">{{ chart.empty }}</p>
+        }
+      </section>
+    }
+  </div>
+}

@@ -1,0 +1,40 @@
+.indicators {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.indicator { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 1rem; }
+.indicator dt { margin-top: 0.4rem; }
+.indicator dd {
+  margin: 0;
+  color: var(--majorelle);
+  font: clamp(1.6rem, 3vw, 2.25rem)/1.15 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+
+.chart { min-width: 0; padding: clamp(1rem, 2vw, 1.5rem); }
+.ranking { grid-column: 1 / -1; }
+.chart h3 { font-size: 1.2rem; }
+.indicator dt, .month-label, .empty { color: var(--encre-douce); }
+.bars, .months { padding: 0; list-style: none; margin: 1rem 0 0; }
+.bars { display: grid; gap: 0.75rem; }
+.bar-label { display: flex; justify-content: space-between; gap: 0.75rem; overflow-wrap: anywhere; }
+.track { height: 0.45rem; margin-top: 0.25rem; border-radius: 999px; background: var(--brume); }
+.bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--majorelle); }
+.ranking .bar-fill { background: var(--menthe); }
+
+.months { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; text-align: center; }
+.months li { display: grid; grid-template-rows: auto 8rem auto; gap: 0.25rem; }
+.month-label { grid-row: 3; display: grid; font-size: 0.8rem; line-height: 1.2; margin-top: 0.25rem; }
+.month-value { grid-row: 1; align-self: end; font-weight: 700; overflow-wrap: anywhere; }
+.column { grid-row: 2; display: grid; justify-items: center; align-items: end; border-bottom: 1px solid var(--trait); }
+.month-bar { width: 55%; max-width: 2.5rem; background: var(--majorelle); border-radius: 0.25rem 0.25rem 0 0; }
+.empty { margin-bottom: 0; }

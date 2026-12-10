@@ -1,0 +1,45 @@
+<a class="back" routerLink="/companies">Retour aux entreprises</a>
+<h2>{{ id() === null ? 'Nouvelle entreprise' : 'Modifier l’entreprise' }}</h2>
+
+@if (loading()) {
+  <p role="status">Chargement de l’entreprise…</p>
+} @else if (loadError(); as message) {
+  <p class="alert alert-error" role="alert">{{ message }}</p>
+} @else {
+  <form class="surface company-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset [disabled]="saving()">
+      <legend class="sr-only">Informations de l’entreprise</legend>
+
+      @for (field of fields; track field.name) {
+        @let error = fieldError(field.name);
+        <div class="field" [class.full]="field.name === 'description'">
+          <label [for]="'company-' + field.name">{{ field.label }}{{ field.required ? '' : ' (facultatif)' }}</label>
+          @if (field.name === 'description') {
+            <textarea [id]="'company-' + field.name" [formControlName]="field.name" rows="5"
+                      [maxlength]="limits[field.name]" [attr.aria-invalid]="!!error"
+                      [attr.aria-describedby]="error ? 'company-error-' + field.name : null"></textarea>
+          } @else {
+            <input [id]="'company-' + field.name" [formControlName]="field.name"
+                   [maxlength]="limits[field.name]" [required]="field.required" [attr.aria-invalid]="!!error"
+                   [attr.aria-describedby]="error ? 'company-error-' + field.name : null" />
+          }
+          @if (error) {
+            <span class="hint-error" [id]="'company-error-' + field.name">{{ error }}</span>
+          }
+        </div>
+      }
+    </fieldset>
+
+    @if (saveError(); as message) {
+      <p class="alert alert-error" role="alert">{{ message }}</p>
+    }
+    <div class="actions">
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Enregistrement…' : id() === null ? 'Créer l’entreprise' : 'Enregistrer les modifications' }}
+      </button>
+      @if (!saving()) {
+        <a class="btn btn-quiet" routerLink="/companies">Annuler</a>
+      }
+    </div>
+  </form>
+}

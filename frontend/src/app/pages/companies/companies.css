@@ -1,0 +1,36 @@
+.heading, .company-row, .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+.heading, .company-row { justify-content: space-between; align-items: flex-start; }
+.heading .btn, .company-row .btn, .actions .btn { text-decoration: none; }
+.company-list { padding: 0; list-style: none; }
+.company-row { padding: 1rem 1.25rem; }
+.company-row + .company-row { border-top: 1px solid var(--trait); }
+.company-row > div { flex: 1 1 16rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.meta { margin: 0.25rem 0 0; color: var(--encre-douce); }
+.description { margin: 0.5rem 0 0; white-space: pre-wrap; }
+.back { display: inline-block; margin-bottom: 1rem; color: var(--majorelle); }
+
+.company-form {
+  max-inline-size: 52rem;
+  margin-top: 1rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.full { grid-column: 1 / -1; }
+textarea { resize: vertical; }
+[aria-invalid='true'] { border-color: var(--corail); }
+.actions { margin-top: 1.5rem; }

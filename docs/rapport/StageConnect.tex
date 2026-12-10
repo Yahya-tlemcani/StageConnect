@@ -1,0 +1,877 @@
+% !TeX program = xelatex
+% Rapport autonome. Compiler avec latexmk -xelatex StageConnect.tex ou tectonic StageConnect.tex.
+\documentclass[11pt,a4paper,oneside]{report}
+
+\usepackage[a4paper,top=26mm,bottom=26mm,left=25mm,right=24mm,headheight=15pt]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english,french]{babel}
+\usepackage{microtype}
+\usepackage{xcolor,graphicx,booktabs,tabularx,longtable,array,enumitem}
+\usepackage{titlesec,fancyhdr,caption,listings,needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage{hyperref}
+
+\definecolor{Nuit}{HTML}{141845}
+\definecolor{Indigo}{HTML}{2B35A5}
+\definecolor{Encre}{HTML}{20243C}
+\definecolor{Ardoise}{HTML}{555E76}
+\definecolor{Brume}{HTML}{F1F3FB}
+\definecolor{Trait}{HTML}{D9DDEF}
+\definecolor{Menthe}{HTML}{14624E}
+\definecolor{PaleMenthe}{HTML}{EAF6F1}
+\definecolor{Safran}{HTML}{F2AD4C}
+
+\hypersetup{
+  colorlinks=true,linkcolor=Nuit,citecolor=Menthe,urlcolor=Indigo,
+  pdftitle={StageConnect - Rapport de projet},
+  pdfauthor={El Houti Tlémçani Yahya},
+  pdfsubject={Plateforme de gestion des offres de stage et des candidatures},
+  pdfkeywords={StageConnect, Java, Spring Boot, Angular, stages, candidatures},
+  pdfdisplaydoctitle=true,bookmarksopen=true,unicode=true
+}
+\urlstyle{same}
+\color{Encre}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\linespread{1.08}
+\emergencystretch=2em
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\setlist[itemize]{leftmargin=1.45em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.65em,itemsep=3pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.22}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\bfseries\color{Nuit}}
+  {\large\textcolor{Indigo}{\chaptertitlename~\thechapter}}
+  {0.45em}{\Huge}
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\sffamily\bfseries\color{Nuit}}{}{0pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-5pt}{20pt}
+\titleformat{\section}{\sffamily\Large\bfseries\color{Nuit}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{Indigo}}{\thesubsection}{0.65em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus 0.5ex}{0.75ex}
+\titlespacing*{\subsection}{0pt}{1.65ex plus 0.4ex}{0.6ex}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\textcolor{Indigo}{StageConnect}}
+\fancyhead[R]{\sffamily\footnotesize\textcolor{Ardoise}{Rapport de projet}}
+\fancyfoot[L]{\footnotesize\textcolor{Ardoise}{El Houti Tlémçani Yahya}}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[L]{\footnotesize\textcolor{Ardoise}{El Houti Tlémçani Yahya}}
+  \fancyfoot[R]{\sffamily\bfseries\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+\captionsetup{font=small,labelfont={bf,color=Indigo},skip=7pt}
+
+\lstdefinestyle{rapport}{
+  basicstyle=\small\ttfamily,breaklines=true,breakatwhitespace=false,
+  backgroundcolor=\color{Brume},frame=single,rulecolor=\color{Trait},
+  framesep=7pt,xleftmargin=7pt,xrightmargin=7pt,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,aboveskip=10pt,belowskip=10pt
+}
+\lstset{style=rapport}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\route}[1]{\nolinkurl{#1}}
+\newcommand{\frontchapter}[1]{\chapter*{#1}\phantomsection\addcontentsline{toc}{chapter}{#1}}
+\newcommand{\sourceprojet}[1]{\par\smallskip{\small\color{Ardoise}Source dans le projet\enspace #1.}\par}
+
+\tikzset{
+  block/.style={draw=Trait,fill=Brume,rounded corners=4pt,thick,
+    align=center,font=\small\sffamily,inner sep=7pt,minimum height=11mm,text=Nuit},
+  greenblock/.style={block,draw=Menthe!33,fill=PaleMenthe,text=Menthe},
+  arrow/.style={-{Latex[length=2.4mm]},thick,draw=Indigo},
+  connector/.style={thick,draw=Indigo},
+  edgecaption/.style={font=\scriptsize\sffamily,text=Ardoise,fill=white,inner sep=2pt,align=center}
+}
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\sffamily
+{\large\bfseries\textcolor{Indigo}{Rapport de projet JEE}\par}
+\vspace{0.45cm}
+{\color{Safran}\rule{35mm}{3pt}\par}
+\vspace{2.2cm}
+{\fontsize{49}{55}\selectfont\bfseries\textcolor{Nuit}{StageConnect}\par}
+\vspace{0.4cm}
+{\Large\textcolor{Ardoise}{Conception et réalisation d’une plateforme de gestion des offres de stage et des candidatures}\par}
+\vspace{1.9cm}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \fill[Brume,rounded corners=5pt] (0,0) rectangle (157,32);
+  \draw[Indigo!33,line width=.65pt] (27,16) -- (78.5,16) -- (130,16);
+  \foreach \x/\stageName in {27/Offres,78.5/Candidatures,130/Suivi}{
+    \node[draw=Indigo,fill=white,circle,inner sep=0pt,minimum size=8pt] at (\x,16) {};
+    \node[font=\small\bfseries,text=Nuit,below=3mm] at (\x,16) {\stageName};
+  }
+\end{tikzpicture}
+\vfill
+\begin{tabularx}{\textwidth}{@{}P{41mm}Y@{}}
+\textcolor{Ardoise}{Réalisé par} & \textbf{El Houti Tlémçani Yahya} \\
+\textcolor{Ardoise}{Encadré par} & \textbf{Pr. Amane} \\
+\textcolor{Ardoise}{Filière} & 3iacn 3 \\
+\textcolor{Ardoise}{Groupe et numéro} & Grp 1 \enspace\textcolor{Indigo}{\textbullet}\enspace N°12 \\
+\end{tabularx}
+\vspace{1.0cm}
+{\color{Trait}\hrule}
+\end{titlepage}
+
+\pagenumbering{roman}
+\frontchapter{Remerciements}
+Je remercie le Pr. Amane pour son encadrement dans le cadre de ce projet JEE. La réalisation de StageConnect a été l’occasion d’appliquer les notions d’architecture web, de persistance et de contrôle d’accès à un parcours concret, depuis la publication d’une offre jusqu’au suivi d’une candidature.
+
+\section*{Résumé}
+StageConnect est une application web de gestion des offres de stage et des candidatures. Elle réunit trois espaces au sein de la même interface. L’étudiant consulte les offres publiées, transmet un CV au format PDF et suit l’évolution de son dossier. Le recruteur publie les offres de son entreprise et traite les candidatures reçues. L’administrateur gère les comptes, les entreprises et les données de l’ensemble de la plateforme.
+
+Le serveur est réalisé en Java avec Spring Boot. Il expose une API REST, applique les règles métier et persiste les données avec Spring Data JPA. Angular fournit les écrans, les formulaires, la navigation et les tableaux de bord. Le modèle métier s’appuie sur une contrainte d’unicité par couple étudiant--offre, un historique des changements de statut et un système de notifications. Le rapport présente les besoins, l’architecture, les choix de réalisation et les vérifications effectuées. La compilation Angular de production et 30 tests automatisés ont abouti. Le fonctionnement a également été confirmé lors d’un essai manuel sur l’environnement local du projet.
+
+\textbf{Mots-clés} \enspace Stage, candidature, Spring Boot, Angular, API REST, JWT, JPA.
+
+\section*{Abstract}
+\begin{otherlanguage}{english}
+StageConnect is a web application for internship offers and applications. Students browse published offers, submit a PDF résumé and track their applications. Recruiters publish offers for their companies and review incoming applications. Administrators manage accounts and companies and have a platform-wide view. A Java and Spring Boot REST API implements the business rules and persistence, while Angular provides the user interface. The application records status changes, prevents duplicate submissions and uses notifications to inform users about relevant events. This report describes the requirements, architecture, implementation and validation of the project.
+
+\textbf{Keywords} \enspace Internship, application tracking, Spring Boot, Angular, REST API, JWT.
+\end{otherlanguage}
+
+\tableofcontents
+
+\frontchapter{Abréviations et repères}
+\begin{tabularx}{\textwidth}{@{}P{25mm}Y@{}}
+\toprule
+\textbf{Terme} & \textbf{Signification dans le rapport} \\
+\midrule
+API & Interface de programmation qui définit les échanges entre Angular et Spring. \\
+CORS & Mécanisme du navigateur qui encadre les échanges entre origines différentes. \\
+DTO & Objet de transfert utilisé dans les requêtes et les réponses de l’API. \\
+JDBC & Interface Java utilisée pour communiquer avec le serveur de base de données. \\
+JEE & Appellation du projet dans le cursus pour une application d’entreprise sur la plateforme Java. \\
+JPA & Jakarta Persistence, spécification de persistance objet-relationnelle. \\
+JWT & Jeton contenant des déclarations, utilisé ici comme jeton d’authentification signé. \\
+PFE & Projet de fin d’études, l’un des types de stages proposés. \\
+REST & Style d’architecture appliqué à l’organisation des ressources et des échanges HTTP. \\
+SPA & Application web dont le navigateur charge l’interface et gère la navigation entre les vues. \\
+\bottomrule
+\end{tabularx}
+
+\section*{Principaux schémas}
+\begin{itemize}
+  \item Architecture générale de l’application, figure~\ref{fig:architecture}, page~\pageref{fig:architecture}.
+  \item Modèle relationnel simplifié, figure~\ref{fig:data}, page~\pageref{fig:data}.
+  \item Cycle d’une candidature, figure~\ref{fig:statuts}, page~\pageref{fig:statuts}.
+  \item Séquence de dépôt d’une candidature, figure~\ref{fig:sequence}, page~\pageref{fig:sequence}.
+\end{itemize}
+
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Introduction générale}
+\section{Contexte}
+La recherche d’un stage implique plusieurs tâches qui s’enchaînent. Il faut diffuser une offre, vérifier sa date limite, examiner les pièces des candidats, prendre une décision et informer chaque étudiant. Lorsque ces tâches sont réparties entre des courriels, des dossiers partagés et des listes indépendantes, une même candidature peut être saisie plusieurs fois ou suivie avec des informations différentes selon l’interlocuteur. Une application de gestion doit donc conserver à la fois l’état actuel du dossier et les événements qui expliquent son évolution.
+
+StageConnect répond à ce besoin avec une interface web destinée aux étudiants, aux recruteurs et à l’administrateur. Les trois profils partagent les mêmes notions d’offre, de candidature et d’entreprise, mais disposent de droits distincts. L’étudiant s’intéresse au statut de sa candidature. Le recruteur se concentre sur les offres et les dossiers de son entreprise. L’administrateur intervient sur les référentiels et supervise l’activité du système.
+
+\section{Problématique et objectifs}
+\begin{quote}
+Comment centraliser la publication des stages et le suivi des candidatures tout en garantissant que chaque utilisateur accède uniquement aux ressources et aux actions qui relèvent de son rôle\,?
+\end{quote}
+
+Le projet poursuit quatre objectifs.
+\begin{enumerate}
+  \item \textbf{Structurer les données de stage.} Une offre porte un type, une entreprise, une période de candidature et un nombre de places. Son statut détermine sa disponibilité.
+  \item \textbf{Rendre le suivi explicite.} Le dossier contient un statut courant, un CV et un historique consultable. Les notifications relient les événements à la page sur laquelle agir.
+  \item \textbf{Formaliser les autorisations.} Le rôle et le rattachement à l’entreprise participent aux décisions d’accès. Le serveur vérifie ces règles pour chaque opération concernée.
+  \item \textbf{Fournir une application démontrable.} L’interface doit permettre d’exécuter un scénario complet avec les trois rôles, et la configuration locale doit être reproductible.
+\end{enumerate}
+
+\section{Périmètre}
+Le périmètre couvre la gestion des comptes et des entreprises côté administration, le cycle de vie des offres, les candidatures avec pièce jointe, la consultation de leur historique, les notifications internes et les tableaux de bord. Les parcours de consultation et d’écriture sont décrits pour la version disponible dans le dépôt. Les évolutions proposées en fin de rapport concernent le déploiement, les tests et l’exploitation du service.
+
+\section{Démarche de réalisation}
+Le développement a commencé par l’API et les entités avec Spring dans Eclipse. Cette première phase a fixé les formats d’échange, les statuts et les droits. La réalisation Angular a ensuite été menée dans Visual Studio Code en intégrant les écrans dans l’ordre des dépendances.
+
+Le routage et l’authentification ont d’abord fourni le cadre de navigation. Les vues des offres ont ensuite donné un point d’entrée au dépôt des candidatures. Les listes et les fiches de suivi ont été ajoutées avant les formulaires d’administration. Les notifications et le tableau de bord ont regroupé les informations issues de ces parcours. Cette progression a permis de tester chaque fonctionnalité au moment où les données dont elle dépendait devenaient disponibles.
+
+\section{Organisation du rapport}
+Le chapitre~\ref{chap:besoins} détaille les acteurs et les règles fonctionnelles. Le chapitre~\ref{chap:conception} présente l’architecture, le modèle de données et les flux. Les chapitres~\ref{chap:backend} et~\ref{chap:frontend} expliquent les choix d’implémentation. Le chapitre~\ref{chap:validation} expose les vérifications et leurs limites. Les annexes regroupent le démarrage local et les principaux points d’entrée du code.
+
+\chapter{Analyse des besoins}\label{chap:besoins}
+\section{Acteurs et responsabilités}
+Le rôle attribué au compte détermine le périmètre fonctionnel. Le recruteur dispose en plus d’un rattachement à une entreprise. Un recruteur d’une autre entreprise peut consulter une offre publiée, mais la gestion de cette offre et l’accès aux dossiers correspondants restent liés à l’entreprise qui la porte.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Responsabilités principales par rôle}
+\begin{tabularx}{\textwidth}{@{}P{27mm}YY@{}}
+\toprule
+\textbf{Acteur} & \textbf{Actions principales} & \textbf{Périmètre} \\
+\midrule
+Étudiant & S’inscrire, consulter des offres, envoyer un CV, suivre ou retirer une candidature en cours. & Offres publiées et dossiers qui appartiennent au compte. \\
+Recruteur & Créer, publier et clôturer des offres. Consulter les CV et traiter les dossiers reçus. & Offres gérées et candidatures de son entreprise. Les autres offres publiées restent consultables. \\
+Administrateur & Gérer les entreprises et les comptes, superviser les offres et les candidatures. & Ensemble des offres et dossiers. L’administrateur conserve son propre rôle et ne peut désactiver son compte. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Besoins fonctionnels}
+\textbf{Accès et identification.} L’inscription publique crée un compte étudiant. La connexion ouvre une session et adapte le menu au profil. L’administration peut créer d’autres profils, rattacher le recruteur à son entreprise et modifier l’état des comptes.
+
+\textbf{Publication et recherche.} Une offre est préparée en brouillon, puis publiée lorsqu’elle peut recevoir des candidatures. La liste combine des filtres et un tri. Le détail présente les compétences, les caractéristiques du stage, la date limite et les actions disponibles.
+
+\textbf{Dépôt d’un dossier.} Le formulaire associe l’offre au compte étudiant connecté. Le CV PDF est obligatoire et la lettre de motivation est facultative. Une nouvelle candidature commence au statut \emph{Déposée}. Le système signale le dépôt aux recruteurs actifs de l’entreprise concernée.
+
+\textbf{Traitement et restitution.} Le recruteur ou l’administrateur consulte le dossier et son historique, puis choisit une transition autorisée. La plateforme journalise le changement et notifie l’étudiant. Le retrait est réalisé par l’étudiant sur une candidature en cours. Le tableau de bord agrège les données du périmètre du compte.
+
+\section{Parcours de référence}
+\begin{table}[htbp]
+\centering\small
+\caption{Scénario nominal de bout en bout}
+\begin{tabularx}{\textwidth}{@{}P{8mm}P{25mm}YY@{}}
+\toprule
+\textbf{N°} & \textbf{Acteur} & \textbf{Action} & \textbf{Résultat observable} \\
+\midrule
+1 & Administrateur & Crée une entreprise et lui rattache un recruteur. & Le compte apparaît dans la liste des utilisateurs avec son entreprise. \\
+2 & Recruteur & Prépare l’offre, puis la publie. & L’offre est consultable depuis un compte étudiant. \\
+3 & Étudiant & Dépose sa candidature avec un CV PDF. & Le dossier apparaît parmi ses candidatures. \\
+4 & Recruteur & Ouvre la notification, consulte le dossier et change son statut. & La fiche expose le statut enregistré et le nouvel événement d’historique. \\
+5 & Étudiant & Ouvre la notification de changement. & Il retrouve son dossier et les informations de suivi. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ce scénario traverse des opérations distinctes. Il vérifie que l’identifiant d’entreprise suit le recruteur jusqu’à l’offre, que la candidature est rattachée au bon étudiant et que la navigation depuis une notification retrouve la ressource créée. Ces contrôles complètent la validation isolée des formulaires.
+
+\section{Règles métier déterminantes}
+\begin{table}[htbp]
+\centering\small
+\caption{Règles métier et effets attendus}
+\begin{tabularx}{\textwidth}{@{}P{12mm}P{34mm}Y@{}}
+\toprule
+\textbf{ID} & \textbf{Règle} & \textbf{Effet} \\
+\midrule
+R1 & Entreprise du recruteur & Le rattachement du compte détermine son périmètre d’écriture sur les offres. \\
+R2 & Disponibilité de l’offre & Le dépôt exige une offre publiée dont la date limite est encore valable. \\
+R3 & Unicité du dossier & Un étudiant ne peut déposer qu’une candidature par offre, y compris après retrait de son premier dossier. \\
+R4 & Pièce jointe & Le dépôt exige un PDF de 5~Mo maximum. Le serveur vérifie la signature du fichier. \\
+R5 & Motif du refus & Le passage au statut refusé exige un commentaire non vide. \\
+R6 & États finaux & Les statuts accepté, refusé et retiré terminent le cycle de la candidature. \\
+R7 & Capacité d’accueil & L’acceptation vérifie les places disponibles. La dernière place acceptée clôture une offre encore publiée. \\
+R8 & Traçabilité & Un changement crée une entrée d’historique et déclenche la notification prévue pour l’événement. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Exigences de qualité}
+\begin{itemize}
+  \item \textbf{Cohérence des données.} Les opérations qui touchent plusieurs entités utilisent des transactions. Les contraintes de service et de base de données protègent les relations importantes.
+  \item \textbf{Lisibilité de l’interface.} Les états de chargement, d’erreur et de liste vide sont distincts. Les écrans affichent les valeurs des graphiques sous forme textuelle en plus de leur représentation visuelle.
+  \item \textbf{Confidentialité du CV.} Une pièce jointe est servie par un endpoint authentifié qui contrôle le droit de consulter le dossier.
+  \item \textbf{Maintenabilité.} Les responsabilités sont réparties entre contrôleurs, services, accès aux données et pages Angular. Les formulaires d’écriture sont réutilisés pour la création et la modification.
+  \item \textbf{Vérifiabilité.} Les comportements sont inspectables via Swagger, les tests Angular et un scénario manuel reproductible.
+\end{itemize}
+
+\subsection{Critères d’acceptation}
+Les critères d’acceptation portent sur un résultat visible et sur l’état qui doit être conservé. Ils permettent de distinguer une confirmation affichée d’une opération effectivement aboutie. Après une création, une nouvelle lecture doit restituer l’objet avec le rôle et le rattachement attendus. Après une modification, le retour à la liste ou au détail doit présenter la valeur persistée. Après un échec, la ressource doit rester dans son dernier état valide.
+
+\begin{tabularx}{\textwidth}{@{}P{36mm}YY@{}}
+\toprule
+\textbf{Opération} & \textbf{Vérification utilisateur} & \textbf{Vérification des données} \\
+\midrule
+Publier une offre & La fiche indique le statut publié. & Une lecture en compte étudiant retrouve cette offre. \\
+Déposer un dossier & Le formulaire confirme le dépôt et la liste affiche le statut initial. & L’identifiant relie le dossier à la bonne offre et au bon compte. \\
+Traiter une candidature & La fiche affiche le nouveau statut et un nouvel événement. & La transition est persistée et le destinataire retrouve sa notification. \\
+Refuser un accès & La fiche ou l’action est inaccessible pour le compte testé. & L’API ne retourne ni le dossier ni le contenu du CV hors du périmètre autorisé. \\
+\bottomrule
+\end{tabularx}
+
+Ces critères sont repris dans le plan de recette du chapitre~\ref{chap:validation}. Ils couvrent le passage d’un écran à l’autre, la conservation des modifications et les restrictions entre utilisateurs.
+
+\chapter{Conception et architecture}\label{chap:conception}
+\section{Architecture générale}
+StageConnect sépare l’affichage, l’exécution des règles métier et le stockage. Le navigateur exécute l’application Angular. Spring Boot reçoit les requêtes de cette application et renvoie des représentations JSON, à l’exception des réponses de téléchargement. La base relationnelle conserve les objets métier. Les fichiers PDF sont stockés dans un répertoire associé au serveur.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[block,text width=3.4cm] (front) at (0,0) {\textbf{Navigateur}\par Angular\par Écrans, formulaires, session};
+  \node[block,text width=4cm] (api) at (6.25,0) {\textbf{Serveur Java}\par Spring Boot\par Contrôleurs, sécurité, services};
+  \node[greenblock,text width=3.8cm] (db) at (11.85,1.35) {\textbf{Base relationnelle}\par Données métier};
+  \node[greenblock,text width=3.8cm] (pdf) at (11.85,-1.35) {\textbf{Répertoire serveur}\par CV au format PDF};
+  \draw[arrow] (front.east) -- node[edgecaption,above]{HTTP} (api.west);
+  \draw[arrow] (api.east) -- node[edgecaption,above,sloped]{JPA/JDBC} (db.west);
+  \draw[arrow] (api.east) -- node[edgecaption,below,sloped]{Lecture et écriture} (pdf.west);
+\end{tikzpicture}
+\caption{Architecture générale et responsabilités des composants}
+\label{fig:architecture}
+\end{figure}
+
+La séparation par API permet de vérifier une règle métier via Swagger avant de construire l’interface qui l’utilise. Les composants Angular disposent d’un contrat observable, par exemple un objet paginé composé de \code{content}, \code{page}, \code{totalPages}, \code{first} et \code{last}. Ils peuvent afficher la première page et calculer l’état des boutons de navigation sans connaître la structure des tables. Le serveur valide chaque écriture avant de persister les données, quel que soit le client HTTP utilisé.
+
+\subsection{Répartition des responsabilités}
+\begin{tabularx}{\textwidth}{@{}P{29mm}YY@{}}
+\toprule
+\textbf{Couche} & \textbf{Responsabilité} & \textbf{Exemples dans StageConnect} \\
+\midrule
+Interface & Présenter les données, recueillir la saisie et gérer la navigation. & Formulaires réactifs, composants de liste et de détail, routes protégées. \\
+API & Exposer les ressources, décoder les requêtes et produire des réponses cohérentes. & \code{OfferController}, \code{ApplicationController}, documentation OpenAPI. \\
+Métier & Appliquer le périmètre du compte et les règles d’état. & Services d’offres, de candidatures et de notifications. \\
+Persistance & Accéder aux tables et réaliser les requêtes filtrées. & Entités JPA, dépôts, spécifications de recherche, verrouillage d’offre. \\
+\bottomrule
+\end{tabularx}
+
+\section{Modèle de données}
+Le modèle s’organise autour de six entités. \code{User} représente l’identité et le rôle. \code{Company} fournit le rattachement de l’offre et, le cas échéant, du recruteur. \code{Offer} définit les conditions de candidature. \code{Application} associe l’étudiant à l’offre. \code{ApplicationHistory} conserve les événements du dossier et \code{Notification} garde le message destiné à un utilisateur.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[block,text width=3.35cm] (company) at (0,0) {\textbf{Entreprise}\par Nom et informations};
+  \node[block,text width=3.35cm] (offer) at (5.25,0) {\textbf{Offre}\par Type, statut, date, places};
+  \node[greenblock,text width=3.35cm] (app) at (10.5,0) {\textbf{Candidature}\par Statut, CV, lettre};
+  \node[block,text width=3.35cm] (user) at (0,-3.1) {\textbf{Utilisateur}\par Identité, rôle et compte};
+  \node[block,text width=3.35cm] (not) at (5.25,-3.1) {\textbf{Notification}\par Message, lien, lecture};
+  \node[block,text width=3.35cm] (hist) at (10.5,-3.1) {\textbf{Historique}\par Transition, acteur, date};
+  \draw[connector] (company.east) -- node[edgecaption,above]{1 à $n$} (offer.west);
+  \draw[connector] (offer.east) -- node[edgecaption,above]{1 à $n$} (app.west);
+  \draw[connector] (company.south) -- node[edgecaption,left]{Rattachement} (user.north);
+  \draw[connector] (app.south) -- node[edgecaption,right]{1 à $n$} (hist.north);
+  \draw[connector] (user.east) -- node[edgecaption,above]{1 à $n$} (not.west);
+  \draw[connector] (user.north east) -- ++(0.24,0.38) -| node[edgecaption,pos=.38,above]{Étudiant auteur du dossier} ([xshift=-10mm]app.south);
+\end{tikzpicture}
+\caption{Modèle relationnel simplifié, hors associations secondaires}
+\label{fig:data}
+\end{figure}
+
+\subsection{Associations et contraintes}
+Les relations d’une offre à son entreprise, d’une candidature à l’offre et à l’étudiant, et d’une notification à son destinataire sont obligatoires. L’historique référence la candidature et peut référencer un acteur. L’offre peut aussi mémoriser le compte qui l’a créée. Le rattachement d’un utilisateur à une entreprise est facultatif dans le modèle et obligatoire pour un recruteur lors de sa création ou de sa modification.
+
+L’adresse électronique identifie de façon unique un compte. Le nom d’entreprise est également unique. La candidature possède une contrainte d’unicité sur \route{offer_id} et \route{student_id}. Cette contrainte complète la recherche de doublon effectuée par le service avant le dépôt. Le statut du dossier décrit sa situation actuelle. L’historique conserve les statuts de départ et d’arrivée, l’acteur, la date et le commentaire. Le CV conserve une référence de fichier, que l’API traduit en indication de disponibilité pour l’interface.
+
+\subsection{Dictionnaire métier simplifié}
+\begin{table}[htbp]
+\centering\small
+\caption{Données principales et rôle dans le traitement}
+\begin{tabularx}{\textwidth}{@{}P{29mm}YY@{}}
+\toprule
+\textbf{Objet} & \textbf{Données d’intérêt} & \textbf{Usage} \\
+\midrule
+Utilisateur & Nom, prénom, email, rôle, compte actif, entreprise, école et filière éventuelles. & Identifier le compte et déterminer son périmètre. \\
+Entreprise & Nom, secteur, ville, site web, description. & Rattacher les recruteurs et classer les offres. \\
+Offre & Titre, description, ville, type, durée, compétences, nombre de places, échéance, statut. & Définir les conditions du stage et son ouverture aux candidatures. \\
+Candidature & Étudiant, offre, statut, lettre, référence du CV, dates de création et de modification. & Suivre le dossier d’un étudiant pour une offre précise. \\
+Historique & Ancien et nouveau statuts, acteur, date, commentaire. & Reconstituer le traitement d’un dossier. \\
+Notification & Destinataire, message, lien facultatif, date et indicateur de lecture. & Informer un compte et lui fournir un accès au dossier ou à l’offre. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Cycles de vie}
+\subsection{Offre de stage}
+La création produit un brouillon. La publication exige un brouillon dont l’échéance est encore valable. La clôture intervient à la demande d’un gestionnaire pour une offre publiée, ou automatiquement lorsque la dernière place est attribuée. Le serveur refuse la modification d’une offre clôturée et la suppression d’une offre à laquelle des candidatures restent associées.
+
+\begin{center}
+\begin{tikzpicture}[node distance=2.1cm]
+  \node[block,text width=2.25cm] (draft) {Brouillon};
+  \node[greenblock,text width=2.25cm,right=of draft] (published) {Publiée};
+  \node[block,text width=2.25cm,right=of published] (closed) {Clôturée};
+  \draw[arrow] (draft) -- node[edgecaption,above]{Publier} (published);
+  \draw[arrow] (published) -- node[edgecaption,above]{Clôturer} (closed);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Candidature}
+Une candidature progresse par étapes. Depuis l’état déposé, le gestionnaire peut ouvrir la revue ou refuser. Depuis l’état en cours d’étude, il peut proposer un entretien ou refuser. Après un entretien, il peut accepter ou refuser. L’étudiant peut retirer son dossier depuis chacun des trois états en cours. Une acceptation, un refus et un retrait sont des états finaux.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[block,text width=2.4cm] (submitted) at (0,0) {Déposée};
+  \node[block,text width=2.4cm] (review) at (3.8,0) {En cours d’étude};
+  \node[block,text width=2.4cm] (interview) at (7.6,0) {Entretien};
+  \node[greenblock,text width=2.4cm] (accepted) at (11.4,0) {Acceptée};
+  \node[block,text width=2.4cm] (rejected) at (5.7,-2.25) {Refusée};
+  \draw[arrow] (submitted) -- (review);
+  \draw[arrow] (review) -- (interview);
+  \draw[arrow] (interview) -- (accepted);
+  \draw[arrow] (submitted.south) |- (rejected.west);
+  \draw[arrow] (review.south) -- ([xshift=-7mm]rejected.north);
+  \draw[arrow] (interview.south) -- ([xshift=7mm]rejected.north);
+  \node[edgecaption] at (9.95,-2.25) {Le retrait est accessible à l’étudiant\par depuis chaque état en cours.};
+\end{tikzpicture}
+\caption{Cycle d’une candidature et transitions de traitement}
+\label{fig:statuts}
+\end{figure}
+
+\Needspace{222pt}
+\section{Séquence du dépôt d’un CV}
+Le dépôt combine un formulaire Angular, une requête multipart, des contrôles d’accès et deux destinations de stockage. Le fichier est enregistré sur le serveur. La candidature, sa première entrée d’historique et les notifications sont persistées dans la base. Ces étapes justifient que le serveur renvoie une confirmation seulement après l’exécution du service.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[block,text width=2.95cm] (ui) at (0,0) {Angular};
+  \node[block,text width=2.95cm] (svc) at (4.05,0) {API et service};
+  \node[greenblock,text width=2.95cm] (storage) at (8.1,0) {Fichiers CV};
+  \node[greenblock,text width=2.95cm] (db2) at (12.15,0) {Base de données};
+  \foreach \head in {ui,svc,storage,db2} {\draw[densely dashed,draw=Ardoise!65] (\head.south) -- ++(0,-4.75);}
+  \draw[arrow] (0,-1.1) -- node[edgecaption,above]{Dépôt multipart et JWT} (4.05,-1.1);
+  \draw[arrow] (4.05,-1.95) -- node[edgecaption,above]{Validation et stockage} (8.1,-1.95);
+  \draw[arrow] (8.1,-2.6) -- node[edgecaption,above]{Référence du fichier} (4.05,-2.6);
+  \draw[arrow] (4.05,-3.44) -- node[edgecaption,above]{Dossier, historique et notifications} (12.15,-3.44);
+  \draw[arrow,densely dashed] (4.05,-4.34) -- node[edgecaption,above]{HTTP 201 et dossier créé} (0,-4.34);
+\end{tikzpicture}
+\caption{Séquence nominale de dépôt d’une candidature avec CV}
+\label{fig:sequence}
+\end{figure}
+
+Le scénario de la figure~\ref{fig:sequence} décrit la réponse en cas de succès. Une erreur de validation renvoie un message exploitable par le formulaire. Une annulation de transaction après l’écriture du CV déclenche une suppression compensatoire du fichier, afin de limiter les documents orphelins.
+
+\subsection{Lecture du flux}
+\begin{enumerate}
+  \item \textbf{Transport.} Le navigateur associe la requête à la session active. Le champ \code{offerId} identifie l’offre. La pièce jointe transite dans le corps de la requête avec la lettre facultative.
+  \item \textbf{Décision métier.} La candidature n’est admissible que si l’offre est publiée, si l’échéance permet encore de postuler et si aucun dossier n’existe pour le couple étudiant--offre.
+  \item \textbf{Écriture.} Le dossier enregistre l’identifiant du fichier. Le premier événement renseigne le statut déposé. La notification permet à un recruteur de retrouver ce dossier sans parcourir toute la liste des candidatures.
+  \item \textbf{Restitution.} La réponse expose la candidature créée. L’application affiche son statut et donne à l’étudiant une façon de retrouver le dossier lors d’une connexion ultérieure.
+\end{enumerate}
+
+\chapter{Réalisation du serveur Spring}\label{chap:backend}
+\section{Choix techniques et organisation du code}
+Le serveur cible Java~21 et utilise Spring Boot~4.2.0 d’après le fichier \code{pom.xml}. Spring MVC établit les routes HTTP. Spring Security contrôle l’authentification et les autorisations. Spring Data JPA et Hibernate gèrent le passage des objets Java aux données relationnelles à travers le pilote JDBC. La configuration du projet désigne une base \code{stageconnect} au moyen d’une URL JDBC MySQL. Dans l’environnement local, le serveur accessible via XAMPP est MariaDB. La documentation Spring Data JPA décrit les mécanismes de dépôts, de spécifications et de verrouillage utilisés dans cette architecture~\cite{springjpa}.
+
+Le paquet Java \route{ma.stageconnect.backend} sépare les contrôleurs, les objets de transfert, les entités, les dépôts, les services, la sécurité et la gestion des exceptions. Cette organisation permet de reproduire une règle métier sans passer par l’écran qui la déclenche. Elle permet aussi de faire évoluer les réponses exposées sans rendre visibles tous les champs des entités de persistance.
+
+\subsection{Du contrôleur à la réponse}
+Un contrôleur reçoit une requête et en extrait les paramètres, le JSON ou le formulaire multipart. Les annotations de validation vérifient des propriétés de forme. Le service contrôle ensuite les conditions qui nécessitent de connaître le dossier, le compte courant ou l’état de l’offre. Un dépôt récupère les données et un objet de transfert expose uniquement les champs utiles au client.
+
+Par exemple, le DTO d’une offre impose un titre non vide, une durée de 1 à 24 mois et au moins une place. Le service détermine ensuite l’entreprise et autorise l’écriture. Pour un recruteur, cette entreprise provient du compte connecté. Pour un administrateur, elle provient du choix effectué dans le formulaire. Le DTO de réponse contient le nom et l’identifiant de cette entreprise, le statut et les données de l’offre enregistrée.
+
+\section{Contrat HTTP et documentation}
+\begin{table}[htbp]
+\centering\small
+\caption{Ressources centrales de l’API}
+\begin{tabularx}{\textwidth}{@{}P{30mm}P{47mm}Y@{}}
+\toprule
+\textbf{Domaine} & \textbf{Préfixe} & \textbf{Opérations principales} \\
+\midrule
+Identité & \route{/api/auth} & Connexion, inscription étudiante, profil courant. \\
+Offres & \route{/api/offers} & Recherche paginée, détail, création, modification, publication, clôture, suppression sous condition. \\
+Dossiers & \route{/api/applications} & Dépôt multipart, consultation, historique, CV, statut et retrait. \\
+Administration & \route{/api/companies}, \route{/api/users} & Référentiels, rattachement des recruteurs et gestion de l’état des comptes. \\
+Information & \route{/api/notifications}, \route{/api/dashboard} & Notifications personnelles et indicateurs calculés pour le compte courant. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La documentation OpenAPI générée par springdoc présente les ressources et les paramètres, tandis que l’interface Swagger permet d’émettre des requêtes depuis le navigateur. La spécification OpenAPI définit une description indépendante du client~\cite{openapi}. L’annexe~\ref{ann:api} récapitule les méthodes utiles pendant la démonstration.
+
+\subsection{Recherche et pagination}
+Le serveur construit des critères de recherche selon les filtres et le rôle. Pour les offres, il combine le mot-clé, la ville, le type, le statut et, lorsque c’est demandé, le périmètre de l’entreprise du recruteur. Pour les dossiers, il tient compte du statut, de l’offre recherchée, du candidat et des ressources accessibles au compte connecté.
+
+La première page porte l’indice zéro. \code{PageUtils} ramène les indices négatifs à zéro, borne la taille entre 1 et 50 et utilise une liste de champs de tri autorisés. Un second tri sur l’identifiant stabilise l’ordre lorsque deux lignes ont la même valeur dans le premier critère de tri. La page renvoyée contient le résultat et les métadonnées dont les composants ont besoin pour naviguer.
+
+\subsection{Erreurs et réponses exploitables}
+Le gestionnaire d’exceptions traduit les erreurs en réponses structurées. Un formulaire invalide peut recevoir une collection de messages par champ. Les erreurs d’autorisation, les ressources absentes et les conflits sont traités à part pour que le client puisse choisir une restitution adaptée. Une validation côté Angular facilite la saisie. L’API conserve la responsabilité de confirmer les données et de produire le statut HTTP final.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Exemples de réponses et comportement attendu de l’interface}
+\begin{tabularx}{\textwidth}{@{}P{15mm}YY@{}}
+\toprule
+\textbf{HTTP} & \textbf{Situation typique} & \textbf{Restitution dans le parcours} \\
+\midrule
+201 & Création réussie d’une offre, d’un utilisateur ou d’une candidature. & Accéder à l’objet créé ou présenter une confirmation persistante. \\
+400 & Requête invalide ou règle métier non satisfaite. & Afficher les erreurs et conserver la saisie à corriger. \\
+401 & Session absente, invalide ou expirée sur une ressource protégée. & Fermer la session locale et rediriger vers la connexion. \\
+403 & Compte authentifié sans droit d’accès à la ressource ou à l’action. & Présenter le refus et maintenir la restriction. \\
+404 & Ressource introuvable, ou notification qui ne relève pas du compte. & Afficher une erreur dans la vue concernée. \\
+409 & Conflit avec l’état existant, comme un compte ou une candidature en double. & Afficher le motif et laisser l’utilisateur corriger sa demande. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Authentification et autorisations}
+Lors de la connexion, le serveur vérifie l’identité à partir de l’adresse électronique et du mot de passe. Les mots de passe sont stockés sous forme de condensats BCrypt. L’API délivre un JWT signé et limité dans le temps. L’expiration est configurée à 120 minutes dans les propriétés du projet. Angular envoie le jeton dans l’en-tête \code{Authorization} des appels protégés. La RFC~7519 définit le format JWT~\cite{jwt}, et Spring Security fournit les composants de lecture et de validation du jeton présenté comme \emph{bearer token}~\cite{springsecurity}.
+
+Le serveur utilise la déclaration de rôle du JWT pour établir les autorités Spring. Des contrôles de méthode restreignent certaines opérations, par exemple le dépôt aux étudiants. Les services concernés vérifient également la relation entre la ressource et le compte courant. Le service des candidatures lie la lecture du CV aux mêmes conditions que la consultation de la fiche. Le service des offres compare le rattachement du recruteur à celui de l’offre. Ces contrôles restent nécessaires lorsqu’une URL est saisie directement ou qu’une requête est émise depuis Swagger.
+
+En développement, le navigateur reçoit l’interface sur le port 4200 et l’API répond sur le port 8181. Cette différence crée deux origines. La configuration Spring autorise explicitement l’origine \route{http://localhost:4200} et les en-têtes nécessaires. CORS organise les requêtes émises par le navigateur. Les services et Spring Security appliquent les autorisations métier.
+
+\section{Persistance et cohérence métier}
+\subsection{Dépôt et protection du PDF}
+Le formulaire envoie un fichier dans une requête de type \code{multipart/form-data}. Le serveur contrôle sa présence, sa taille et sa signature d’ouverture PDF. Il attribue au fichier un nom généré et garde cette référence dans la candidature. Pour consulter le CV, Angular appelle la route associée au dossier puis reçoit le fichier sous forme binaire. Le répertoire de stockage est administré côté serveur et le nom de fichier physique n’est pas un lien public exposé par l’interface.
+
+L’écriture du fichier précède la persistance complète du dossier. Une synchronisation de transaction demande la suppression du fichier si cette transaction est annulée. Cette compensation traite le cas où la base refuse un enregistrement après que le fichier a été créé. Elle ne remplace pas un mécanisme de sauvegarde ou de réconciliation en cas d’arrêt brutal du processus.
+
+\subsection{Transition de statut et capacité}
+Lorsqu’un gestionnaire tente une transition, le service vérifie d’abord le droit sur la candidature puis la compatibilité du nouveau statut avec l’état courant. Le refus exige un commentaire. L’acceptation demande un verrou d’écriture sur l’offre avant de recalculer le nombre de places déjà attribuées. Ce verrou sérialise les vérifications concurrentes pour une même offre. Lorsque la dernière place est attribuée sur une offre publiée, son statut devient clôturé.
+
+Chaque changement enregistré ajoute une ligne à l’historique. L’acceptation, la mise en étude, l’entretien et le refus produisent les messages prévus côté étudiant. Le retrait déclenche un message côté recruteur. Une notification possède un état de lecture distinct du statut métier de la candidature.
+
+\subsection{Production des indicateurs}
+Le tableau de bord sélectionne d’abord les dossiers autorisés. Le serveur calcule ensuite les compteurs, la répartition par statut et l’évolution sur six mois. Tous les statuts et les mois de la période restent représentés, même quand leur total est nul. Le classement est renvoyé aux recruteurs et aux administrateurs. Il retient jusqu’à cinq intitulés d’offres, classés par volume de candidatures. Dans le code actuel, des offres ayant le même intitulé sont regroupées dans ce classement.
+
+\chapter{Réalisation de l’interface Angular}\label{chap:frontend}
+\section{Structure et navigation}
+Le client repose sur Angular~22, TypeScript et RxJS, tels qu’ils figurent dans les dépendances du projet. L’application utilise des composants autonomes. Les pages sont chargées à la demande par le routeur. Les pages protégées partagent un cadre commun appelé \code{Shell}, qui contient le menu, l’identité du compte, les notifications et la zone d’affichage. Les gardes de navigation utilisent l’état de session et le rôle pour conduire l’utilisateur vers une route accessible~\cite{angularrouter}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Organisation des écrans et des routes Angular}
+\begin{tabularx}{\textwidth}{@{}P{28mm}P{58mm}Y@{}}
+\toprule
+\textbf{Module} & \textbf{Routes principales} & \textbf{Usage} \\
+\midrule
+Accès & \route{/login}, \route{/register} & Connexion et inscription étudiante. \\
+Accueil & \route{/dashboard} & Indicateurs et graphiques adaptés au rôle. \\
+Offres & \route{/offers}, \route{/offers/:id}, \route{/offers/new}, \route{/offers/:id/edit} & Liste, détail et formulaire des comptes autorisés. \\
+Candidatures & \route{/applications}, \route{/applications/:id} & Liste et fiche de suivi avec historique et CV. \\
+Notifications & \route{/notifications} & Lecture et accès aux ressources associées. \\
+Administration & \route{/companies}, \route{/users} et sous-routes de formulaire & Consultation et écriture dans les référentiels. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Correction du retour involontaire au tableau de bord}
+Le premier incident fonctionnel est apparu lors d’une navigation directe vers les offres. Le navigateur revenait au tableau de bord sans signaler d’erreur de compilation. La configuration plaçait la route générique \code{**} avant les routes des offres. Comme Angular retient le premier chemin correspondant, cette route de secours déclenchait une redirection normale, ce qui expliquait l’absence de message d’erreur.
+
+Les routes \route{/offers} et \route{/offers/:id} ont été placées dans les routes enfants du cadre connecté. La route générique a été conservée en dernier. Un alias \route{/offres} redirige vers l’adresse utilisée par le menu. Les tests de routage couvrent les deux chemins et le renvoi vers la connexion pour un visiteur non authentifié. La correction a été vérifiée manuellement pour les trois rôles.
+
+\section{État de session et appels HTTP}
+\code{AuthService} conserve la session courante, expose le profil aux composants et relit le stockage local au chargement. L’intercepteur HTTP ajoute le jeton aux appels protégés de l’API. Lorsqu’une réponse indique que la session n’est plus valide, l’application efface ses données de session et revient à la connexion. La garde mémorise le chemin de retour lors d’une tentative d’accès à une page protégée.
+
+Le menu est calculé à partir du rôle. Les formulaires et les boutons sont aussi contextualisés. Un étudiant n’accède pas aux commandes de publication. Un administrateur gère les entreprises et les comptes. Les actions disponibles d’un recruteur dépendent de son rattachement. Le frontend anticipe ces restrictions pour guider l’utilisateur pendant que l’API contrôle les opérations.
+
+\section{Formulaires et interaction avec le serveur}
+Les formulaires réactifs associent chaque champ à une valeur et à des règles de validation. Leur modèle explicite facilite la réutilisation pour créer ou modifier une ressource~\cite{angularforms}. Un formulaire de modification charge la ressource, préremplit les champs et conserve les valeurs saisies lorsqu’une erreur est renvoyée. Pendant une écriture, les actions sont désactivées pour limiter les soumissions répétées.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Différences de formulaires selon le parcours}
+\begin{tabularx}{\textwidth}{@{}P{33mm}YY@{}}
+\toprule
+\textbf{Formulaire} & \textbf{Variantes} & \textbf{Résultat} \\
+\midrule
+Offre & L’administrateur choisit l’entreprise. Le recruteur utilise son rattachement. Une offre clôturée ne peut être éditée. & Création d’un brouillon ou mise à jour de l’offre existante, puis retour à la fiche. \\
+Compte & Mot de passe initial à la création. Entreprise obligatoire pour un recruteur. École et filière proposées pour l’étudiant. & Création ou modification d’un compte. Les identifiants de connexion restent hors du payload de mise à jour. \\
+Entreprise & Le nom est obligatoire. Le secteur, la ville, le site et la description sont facultatifs. & Création ou mise à jour, avec message en cas de doublon. \\
+Candidature & CV PDF obligatoire, lettre facultative. & Dépôt lié à l’offre et passage à la présentation du dossier. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Listes, suivi et notifications}
+\subsection{Catalogue d’offres}
+La liste transmet les filtres, le tri et la pagination au serveur. La recherche est légèrement différée pendant la frappe. Lorsqu’un filtre change, le composant revient à la première page. Le flux de requêtes remplace une recherche en cours par la suivante pour éviter qu’une réponse ancienne remplace un résultat plus récent. Le détail présente les actions du gestionnaire et le dépôt disponible pour l’étudiant.
+
+\subsection{Liste et fiche de candidature}
+La liste affiche le statut, l’offre et la date. Le nom du candidat est affiché aux comptes qui traitent des dossiers. Un clic mène à la fiche de candidature, depuis laquelle on peut consulter l’offre liée, l’historique, la lettre ou le CV s’il est disponible. Le navigateur télécharge le document reçu à la suite d’une requête authentifiée. Les transitions proposées sont calculées à partir de l’état visible. Après une écriture réussie, la fiche est actualisée et l’historique est relu.
+
+\subsection{Centre de notifications}
+La cloche de l’en-tête affiche le nombre de notifications non lues. Le compteur est rafraîchi périodiquement, à la reprise de la fenêtre et après une lecture. L’écran de liste permet de marquer un élément comme lu et, lorsqu’il possède une destination reconnue, d’ouvrir l’offre ou la candidature correspondante. L’action de lecture globale reste dans la liste. Une erreur de consultation ou d’écriture est présentée sans confondre une erreur réseau avec une boîte vide.
+
+\section{Tableaux de bord par rôle}
+Angular réutilise les agrégats de Spring pour construire les cartes et les graphiques. L’évolution mensuelle est affichée sous forme de colonnes et les répartitions sous forme de barres. Les valeurs absolues figurent à côté des formes, y compris lorsqu’elles sont nulles. Le client traduit les codes de statut et formate les libellés des mois. Les barres sont mises à l’échelle au sein de chaque série.
+
+L’étudiant suit ses dossiers, les entretiens et les décisions. Le recruteur voit les candidatures reçues, celles à traiter et les offres les plus demandées dans son entreprise. L’administrateur observe les effectifs, les entreprises, les offres publiées et le volume de candidatures de la plateforme. Le classement des offres est réservé aux vues recruteur et administrateur.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Interprétation des données selon l’espace de travail}
+\begin{tabularx}{\textwidth}{@{}P{25mm}YY@{}}
+\toprule
+\textbf{Rôle} & \textbf{Question à laquelle répond l’écran} & \textbf{Données affichées} \\
+\midrule
+Étudiant & Où en sont mes démarches\,? & Mes dossiers, répartition des statuts, évolution des dépôts. \\
+Recruteur & Quels dossiers dois-je traiter et quelles offres attirent des candidats\,? & Dossiers de l’entreprise, entretiens, offres publiées et classement des offres. \\
+Administrateur & Quel est le niveau d’activité de la plateforme\,? & Comptes étudiants, entreprises, offres publiées, dossiers et décisions. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Pour interpréter les résultats, la distribution par statut décrit l’état actuel des dossiers tandis que la série mensuelle les classe selon leur mois de dépôt. Une candidature déposée en novembre puis acceptée en décembre compte dans les dépôts de novembre et dans la catégorie des candidatures acceptées. Cette distinction évite d’interpréter la courbe des dépôts comme une mesure des décisions prises chaque mois.
+
+\chapter{Vérification et validation}\label{chap:validation}
+\section{Stratégie de vérification}
+La qualité de StageConnect se vérifie à plusieurs niveaux. Les tests Angular contrôlent la navigation, les interactions et les requêtes émises. La compilation de production vérifie que les composants et leurs gabarits peuvent être assemblés dans une version optimisée. Swagger permet d’examiner les écritures et lectures de l’API. Un essai manuel relie ensuite Angular, Spring et la base locale en suivant les rôles du scénario métier.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Éléments de validation et portée des résultats}
+\begin{tabularx}{\textwidth}{@{}P{32mm}YY@{}}
+\toprule
+\textbf{Vérification} & \textbf{Résultat disponible} & \textbf{Portée} \\
+\midrule
+Tests Angular & 30 tests réussis et aucun échec lors de la dernière exécution. & Routes, interaction avec les composants et contrats HTTP simulés. \\
+Build Angular & Compilation de production réussie avec \code{npm run build}. & Compilation et génération des fichiers distribuables. \\
+Swagger & Ouverture de Swagger confirmée sur l’installation locale du projet. & Disponibilité de la documentation et point d’entrée pour examiner les requêtes. \\
+Essai manuel & Fonctionnement global confirmé par l’auteur avec l’application et le serveur lancés localement. & Validation utilisateur du fonctionnement observé. Aucun relevé détaillé par cas n’est associé à cet essai. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tests Angular automatisés}
+Les tests utilisent Vitest avec les outils de test d’Angular. Le navigateur de test charge les composants via le routeur. Les requêtes passent par le client HTTP et reçoivent des réponses simulées. Cette méthode vérifie le contrat attendu par l’interface et permet de reproduire des erreurs sans dépendre du contenu de la base.
+
+\begin{itemize}
+  \item \textbf{Navigation.} L’alias des offres aboutit à la liste, la page de détail reste dans le cadre connecté et l’accès non authentifié est redirigé.
+  \item \textbf{Offres et candidatures.} Les tests couvrent la création d’un brouillon, la validation d’une modification, la pagination des candidatures, la transition de statut et la confirmation d’un retrait.
+  \item \textbf{Administration.} Les tests vérifient la création d’une entreprise, la conservation de la saisie en cas de conflit, le rattachement d’un recruteur, les changements d’état d’un compte et l’accès réservé aux administrateurs.
+  \item \textbf{Notifications.} Les vérifications associent la lecture à la mise à jour du compteur et à la navigation vers le dossier. Elles couvrent la lecture globale et la reprise du compteur après une erreur.
+  \item \textbf{Tableau de bord.} Les tests contrôlent les données et les sections affichées selon le rôle, les valeurs nulles et le bouton de relance.
+\end{itemize}
+
+Un test Angular simulé peut vérifier qu’un composant émet un \code{PATCH} vers la bonne route ou traduit un statut métier. Il ne sollicite pas le moteur relationnel et ne mesure pas les courses entre écritures concurrentes. Le dépôt contient aussi un test de démarrage du contexte Spring. Le nombre indiqué ci-dessus se rapporte à la suite Angular.
+\sourceprojet{\route{frontend/src/app/app.spec.ts} et \route{backend/src/test}}
+
+\section{Défauts rencontrés et corrections}
+\begin{table}[htbp]
+\centering\small
+\caption{Incidents reproductibles et vérification des corrections}
+\begin{tabularx}{\textwidth}{@{}P{36mm}YY@{}}
+\toprule
+\textbf{Symptôme} & \textbf{Cause et correction} & \textbf{Vérification} \\
+\midrule
+Le chemin des offres revient au tableau de bord. & La route générique capturait la navigation avant les pages d’offres. Les routes ont été réorganisées et l’alias français ajouté. & Vérification manuelle des trois rôles et tests automatisés des routes. \\
+Un test attend le titre du squelette initial. & Le composant racine héberge désormais le routeur. Le test initial a été remplacé par des assertions centrées sur la navigation de StageConnect. & La suite contrôle le cadre de navigation et les pages réellement affichées. \\
+Le build de production échoue pendant la récupération des polices. & L’intégration des polices distantes durant le build requérait une connexion sortante. L’option d’intégration a été désactivée. Le chargement des polices reste possible au moment de l’affichage. & La compilation de production aboutit avec les mêmes feuilles de style applicatives. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Plan de recette reproductible}
+Le tableau suivant sert de support à une démonstration ou à une nouvelle session de recette. Il précise les vérifications à effectuer sans attribuer de résultat individuel à l’essai manuel dont seul le bilan général est disponible. Les scénarios de refus utilisent des comptes et des fichiers fictifs.
+
+\begin{longtable}{@{}P{10mm}P{51mm}P{91mm}@{}}
+\caption{Cas de recette manuelle proposés}\label{tab:recette}\\
+\toprule
+\textbf{Cas} & \textbf{Action} & \textbf{Observation attendue} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Cas} & \textbf{Action} & \textbf{Observation attendue} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+V1 & Créer une entreprise et un recruteur en administrateur. & La liste affiche le compte rattaché à l’entreprise sélectionnée. \\
+V2 & Créer un brouillon, le modifier, puis le publier en recruteur. & Le brouillon est rattaché à l’entreprise du compte, et l’offre devient visible pour l’étudiant après la publication. \\
+V3 & Postuler depuis un compte étudiant avec un PDF valide. & La candidature apparaît dans sa liste et le recruteur reçoit une notification. \\
+V4 & Ouvrir la notification avec le recruteur et télécharger le CV. & Le dossier correspond à l’offre et le fichier PDF correspond à celui transmis. \\
+V5 & Passer un dossier déposé en cours d’étude. & La fiche reflète l’état enregistré et indique la transition dans l’historique. L’étudiant reçoit une notification. \\
+V6 & Tenter un second dépôt du même étudiant sur la même offre. & Le service refuse le doublon. Une seule candidature correspond au couple étudiant--offre. \\
+V7 & Soumettre un fichier vide, de type incorrect ou trop volumineux. & Le dépôt n’aboutit pas. L’interface ou le serveur explique le motif. \\
+V8 & Tenter un refus sans commentaire. & Le statut reste inchangé et le formulaire demande un motif. \\
+V9 & Consulter le dossier d’un autre étudiant ou d’une autre entreprise depuis un compte sans droit. & La candidature et le CV restent inaccessibles. \\
+V10 & Désactiver un compte de test puis tenter de se connecter. & L’état du compte est mis à jour en administration et sa connexion échoue tant qu’il est désactivé. \\
+V11 & Accepter la dernière candidature autorisée pour une offre publiée. & L’offre est clôturée lorsque toutes ses places sont attribuées. \\
+V12 & Ouvrir les tableaux de bord avec chacun des rôles. & Les compteurs et graphiques correspondent au périmètre. Le classement des offres apparaît pour les gestionnaires. \\
+\end{longtable}
+
+\section{Bilan et limites}
+La version réalisée couvre un cycle complet de gestion de stage. La nomenclature des statuts, les règles de visibilité et les notifications donnent un chemin cohérent entre les actions des trois rôles. Les contrôles d’accès, d’intégrité et de validation sont situés au niveau approprié pour protéger les dossiers et guider la saisie. Les résultats de test et la validation manuelle soutiennent la présentation d’une version exploitable en local.
+
+La preuve reste proportionnée au projet. La suite automatisée disponible porte principalement sur le client. Les contrôles de concurrence, le comportement de sauvegarde et la montée en charge n’ont pas fait l’objet de résultats chiffrés. Le stockage local du CV convient à une installation unique. Une exploitation multi-instance demanderait une solution partagée, une stratégie de sauvegarde et une politique de conservation des dossiers.
+
+\chapter{Conclusion générale et perspectives}
+StageConnect répond au problème posé en introduction en reliant trois responsabilités au sein d’une même plateforme. L’administrateur crée le cadre de travail, le recruteur publie les offres et traite les dossiers, et l’étudiant peut postuler puis suivre les décisions. Le statut d’une offre contrôle l’ouverture du dépôt. Le statut d’une candidature et son historique rendent la progression observable. Les notifications assurent le passage d’un écran à l’autre au moment où un acteur doit consulter une information.
+
+La séparation entre Angular et Spring a permis d’organiser la réalisation autour de contrats vérifiables. Les formulaires et les contrôles d’interface améliorent le parcours, tandis que les services et les contraintes de persistance portent les règles communes. L’architecture apporte un résultat concret au projet JEE et illustre la complémentarité de Java, de l’API REST, de la persistance relationnelle et d’un frontend indépendant.
+
+\section{Perspectives d’évolution}
+\begin{enumerate}
+  \item \textbf{Élargir les tests d’intégration.} Ajouter une exécution automatisée avec une base isolée pour les autorisations par entreprise, les refus de doublons et les changements simultanés de statut. Automatiser le parcours entre les trois comptes avec un fichier PDF de test.
+  \item \textbf{Préparer le déploiement.} Externaliser l’URL de l’API et la configuration des origines, gérer les secrets hors du dépôt, utiliser HTTPS et versionner les évolutions du schéma avant de déployer.
+  \item \textbf{Organiser la conservation des dossiers.} Définir la durée de conservation, les accès aux CV et la procédure de sauvegarde puis de restauration. Prévoir un stockage des fichiers adapté à l’infrastructure choisie.
+  \item \textbf{Affiner les indicateurs.} Distinguer les offres homonymes au moyen de leur identifiant et étudier des agrégations en base lorsque le volume de données le justifie.
+\end{enumerate}
+
+\renewcommand{\bibname}{Références}
+\begin{thebibliography}{9}
+\phantomsection\addcontentsline{toc}{chapter}{Références}
+\bibitem{angularrouter}
+Angular. \emph{Routing}. Documentation officielle.\par
+\url{https://angular.dev/guide/routing}
+
+\bibitem{angularforms}
+Angular. \emph{Reactive forms}. Documentation officielle.\par
+\url{https://angular.dev/guide/forms/reactive-forms}
+
+\bibitem{springsecurity}
+Spring. \emph{OAuth 2.0 Resource Server JWT}. Documentation de Spring Security.\par
+\url{https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html}
+
+\bibitem{springjpa}
+Spring. \emph{Spring Data JPA Reference Documentation}. Documentation officielle.\par
+\url{https://docs.spring.io/spring-data/jpa/reference/}
+
+\bibitem{openapi}
+OpenAPI Initiative. \emph{OpenAPI Specification}, version~3.2.1.\par
+\url{https://spec.openapis.org/oas/v3.2.1.html}
+
+\bibitem{jwt}
+M. Jones, J. Bradley et N. Sakimura. \emph{JSON Web Token (JWT)}. RFC~7519, IETF, mai 2015.\par
+\url{https://www.rfc-editor.org/rfc/rfc7519.html}
+\end{thebibliography}
+
+\appendix
+\chapter{Guide de lancement et de démonstration}\label{ann:lancement}
+\section{Prérequis}
+L’environnement local comporte un JDK~21, une version de Node.js compatible avec le projet Angular et npm, ainsi qu’un service de base de données accessible. Le projet fournit le Maven Wrapper. Eclipse permet également de lancer la classe principale de Spring Boot et Visual Studio Code sert à l’exécution et à l’édition du frontend.
+
+\section{Préparation du serveur}
+\begin{enumerate}
+  \item Démarrer le service de base de données et préparer la base configurée dans \route{backend/src/main/resources/application.properties}. La configuration locale utilise le port~3306 et la base \code{stageconnect}.
+  \item Renseigner les propriétés de connexion et le secret JWT par le fichier local \route{backend/secrets.properties} ou par des variables d’environnement. Le secret doit respecter la longueur minimale appliquée par \code{JwtConfig}. Les valeurs de connexion et le secret restent propres à l’environnement.
+  \item Vérifier l’accès en écriture au répertoire des CV. La propriété \route{app.storage.cv-dir} permet de choisir son emplacement. Par défaut, le serveur utilise \route{stageconnect-data/cvs} dans le répertoire personnel du compte Java.
+  \item Lancer \code{BackendApplication} dans Eclipse depuis le module \code{backend}, ou exécuter le Maven Wrapper depuis ce dossier.
+\end{enumerate}
+
+\begin{lstlisting}[caption={Lancement de Spring depuis PowerShell, à la racine du projet}]
+Set-Location backend
+.\mvnw.cmd spring-boot:run
+\end{lstlisting}
+
+Le serveur est accessible sur \url{http://localhost:8181}. Ouvrir ensuite l’interface Swagger à \url{http://localhost:8181/swagger-ui/index.html} ou le document OpenAPI à \url{http://localhost:8181/v3/api-docs}.
+
+\Needspace{160pt}
+\section{Préparation du client}
+Dans un second terminal ouvert à la racine du projet, installer les dépendances depuis le fichier de verrouillage, puis lancer Angular.
+
+\begin{lstlisting}[caption={Lancement, compilation et tests du client}]
+Set-Location frontend
+npm ci
+npm start
+
+# Dans un autre terminal, depuis frontend
+npm run build
+npm test -- --watch=false
+\end{lstlisting}
+
+Ouvrir \url{http://localhost:4200}. Cette adresse correspond à l’origine autorisée par Spring pour l’intégration locale. Pour la démonstration, utiliser les comptes prévus à cet effet ou créer les comptes de test depuis l’administration. Les CV de démonstration doivent contenir des données fictives.
+
+\section{Trame de démonstration}
+\begin{enumerate}
+  \item Ouvrir la session administrateur et présenter le tableau de bord, les entreprises et les utilisateurs. Créer une entreprise de test, puis un recruteur rattaché à celle-ci.
+  \item Se connecter en recruteur. Créer une offre de type PFE avec une date limite future, modifier un champ puis la publier.
+  \item Passer sur le compte étudiant, ouvrir l’offre, joindre un PDF fictif et envoyer la candidature. Montrer le dossier inscrit dans la liste.
+  \item Revenir sur le compte recruteur. Ouvrir la notification, consulter le CV, puis passer la candidature en cours d’étude.
+  \item Revenir sur le compte étudiant. Ouvrir la notification, vérifier le nouveau statut et présenter l’historique.
+\end{enumerate}
+
+\chapter{Référence rapide de l’API et du code}\label{ann:api}
+\section{Principales routes REST}
+\begin{longtable}{@{}P{17mm}P{68mm}P{66mm}@{}}
+\caption{Routes utilisées dans les parcours principaux}\\
+\toprule
+\textbf{Verbe} & \textbf{Route} & \textbf{Usage} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Verbe} & \textbf{Route} & \textbf{Usage} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+POST & \route{/api/auth/register} & Inscription d’un étudiant. \\
+POST & \route{/api/auth/login} & Authentification et retour du jeton. \\
+GET & \route{/api/auth/me} & Profil du compte authentifié. \\
+GET & \route{/api/offers} & Recherche et pagination. \\
+GET & \route{/api/offers/{id}} & Détail d’une offre accessible. \\
+POST & \route{/api/offers} & Création d’un brouillon. \\
+PUT & \route{/api/offers/{id}} & Modification d’une offre. \\
+PATCH & \route{/api/offers/{id}/publish} & Publication d’un brouillon. \\
+PATCH & \route{/api/offers/{id}/close} & Clôture d’une offre publiée. \\
+DELETE & \route{/api/offers/{id}} & Suppression si l’offre est sans candidature et accessible en gestion. \\
+POST & \route{/api/applications} & Dépôt multipart avec un CV. \\
+GET & \route{/api/applications} & Recherche des candidatures accessibles. \\
+GET & \route{/api/applications/{id}} & Consultation de la fiche de suivi. \\
+GET & \route{/api/applications/{id}/history} & Lecture de l’historique. \\
+GET & \route{/api/applications/{id}/cv} & Récupération du CV PDF. \\
+PATCH & \route{/api/applications/{id}/status} & Modification du statut. \\
+PATCH & \route{/api/applications/{id}/withdraw} & Retrait de son dossier par l’étudiant. \\
+GET & \route{/api/companies} & Liste des entreprises. \\
+POST & \route{/api/companies} & Création d’une entreprise. \\
+PUT & \route{/api/companies/{id}} & Mise à jour d’une entreprise. \\
+GET & \route{/api/users} & Liste des utilisateurs en administration. \\
+POST & \route{/api/users} & Création d’un utilisateur. \\
+PUT & \route{/api/users/{id}} & Mise à jour du compte. \\
+PATCH & \route{/api/users/{id}/enable} & Activation d’un compte. \\
+PATCH & \route{/api/users/{id}/disable} & Désactivation d’un compte. \\
+GET & \route{/api/notifications} & Liste des notifications personnelles. \\
+GET & \route{/api/notifications/unread-count} & Nombre d’éléments non lus. \\
+PATCH & \route{/api/notifications/{id}/read} & Lecture d’une notification. \\
+PATCH & \route{/api/notifications/read-all} & Lecture globale des notifications. \\
+GET & \route{/api/dashboard} & Indicateurs limités au périmètre du rôle. \\
+\end{longtable}
+
+\section{Exemples minimaux de contrats}
+Le serveur accepte un statut de candidature et, le cas échéant, un commentaire. La requête suivante illustre une mise en étude avec un identifiant fictif. Le rôle et les droits restent évalués à partir du compte qui présente le jeton.
+
+\begin{lstlisting}[caption={Exemple d’une demande de transition de statut}]
+PATCH /api/applications/42/status
+Authorization: Bearer <jeton>
+Content-Type: application/json
+
+{
+  "status": "IN_REVIEW",
+  "comment": "Dossier en cours de lecture."
+}
+\end{lstlisting}
+
+Lors du dépôt, \code{offerId} contient l’identifiant de l’offre et \code{cv} contient le fichier. Le champ \code{coverLetter} peut être omis. Le navigateur produit la frontière multipart lorsqu’il envoie un objet \code{FormData}.
+
+\begin{lstlisting}[caption={Structure logique du dépôt d’une candidature}]
+POST /api/applications
+Content-Type: multipart/form-data
+
+offerId      42
+coverLetter  Texte facultatif
+cv           CV-demo.pdf (application/pdf)
+\end{lstlisting}
+
+\section{Points d’entrée du dépôt}
+\begin{tabularx}{\textwidth}{@{}P{83mm}Y@{}}
+\toprule
+\textbf{Fichier ou répertoire} & \textbf{Rôle} \\
+\midrule
+\route{backend/pom.xml} & Dépendances, version de Java et configuration de compilation. \\
+\route{backend/src/main/java/ma/stageconnect/backend} & API, services métier, sécurisation et persistance. \\
+\route{backend/src/main/resources/application.properties} & Configuration par défaut de Spring et des échanges. \\
+\route{frontend/src/app/app.routes.ts} & Routes, cadre connecté et gardes. \\
+\route{frontend/src/app/core} & Modèles, services HTTP et état de session Angular. \\
+\route{frontend/src/app/pages} & Vues et formulaires métier. \\
+\route{frontend/src/app/app.spec.ts} & Tests Angular des parcours et des interactions HTTP. \\
+\route{frontend/angular.json} & Configurations de compilation et de test. \\
+\bottomrule
+\end{tabularx}
+
+\section{Repères de diagnostic}
+Lorsqu’une page renvoie une erreur, les outils du navigateur permettent de relever l’adresse appelée, le verbe HTTP et la réponse. L’identifiant de la ressource et le rôle actif complètent ces informations. Ces éléments suffisent à localiser le problème dans la navigation, la validation du formulaire, le service Spring ou la persistance.
+
+\begin{tabularx}{\textwidth}{@{}P{40mm}Y@{}}
+\toprule
+\textbf{Symptôme} & \textbf{Point à contrôler} \\
+\midrule
+Aucune réponse de l’API & Le démarrage de Spring sur le port~8181, puis la connexion de Spring à la base locale. \\
+Erreur dans le navigateur alors que Swagger répond & L’adresse du frontend, l’origine autorisée par CORS et l’URL utilisée par le service Angular. \\
+Réponse 401 ou 403 & La validité de la session et le rôle actif. Pour une ressource métier, vérifier aussi le compte propriétaire ou l’entreprise. \\
+Erreur d’envoi du CV & La présence du fichier, son format, sa taille et le droit d’écriture du serveur sur le répertoire de stockage. \\
+Liste vide après une écriture & Le statut de la ressource, les filtres actifs, la page et le périmètre du compte connecté. \\
+\bottomrule
+\end{tabularx}
+
+\end{document}

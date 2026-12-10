@@ -1,0 +1,106 @@
+<a class="back" routerLink="/users">Retour aux utilisateurs</a>
+<h2>{{ id() === null ? 'Nouvel utilisateur' : 'Modifier l’utilisateur' }}</h2>
+
+@if (loading()) {
+  <p role="status">Chargement de l’utilisateur…</p>
+} @else if (loadError(); as message) {
+  <p class="alert alert-error" role="alert">{{ message }}</p>
+} @else {
+  <form class="surface user-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset [disabled]="saving()">
+      <legend class="sr-only">Informations du compte</legend>
+
+      <div class="field">
+        <label for="user-first-name">Prénom</label>
+        <input id="user-first-name" autocomplete="given-name" formControlName="firstName" required
+               aria-describedby="user-first-name-error" />
+        <span id="user-first-name-error" class="hint-error">
+          @if (form.controls.firstName.touched && form.controls.firstName.invalid) { Saisissez un prénom. }
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="user-last-name">Nom</label>
+        <input id="user-last-name" autocomplete="family-name" formControlName="lastName" required
+               aria-describedby="user-last-name-error" />
+        <span id="user-last-name-error" class="hint-error">
+          @if (form.controls.lastName.touched && form.controls.lastName.invalid) { Saisissez un nom. }
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="user-email">Adresse e-mail</label>
+        <input id="user-email" type="email" autocomplete="email" formControlName="email" required
+               aria-describedby="user-email-error" />
+        <span id="user-email-error" class="hint-error">
+          @if (form.controls.email.touched && form.controls.email.invalid) { Saisissez une adresse e-mail valide. }
+        </span>
+      </div>
+
+      @if (id() === null) {
+        <div class="field">
+          <label for="user-password">Mot de passe initial</label>
+          <input id="user-password" type="password" autocomplete="new-password" formControlName="password"
+                 minlength="8" maxlength="100" required aria-describedby="user-password-help" />
+          <span id="user-password-help" [class.hint-error]="form.controls.password.touched && form.controls.password.invalid">
+            De 8 à 100 caractères.
+          </span>
+        </div>
+      }
+
+      <div class="field">
+        <label for="user-role">Rôle</label>
+        <select id="user-role" formControlName="role">
+          @for (option of roleOptions; track option[0]) {
+            <option [value]="option[0]">{{ option[1] }}</option>
+          }
+        </select>
+      </div>
+
+      @if (role() === 'RECRUITER') {
+        <div class="field">
+          @if (loadingCompanies()) {
+            <p role="status">Chargement des entreprises…</p>
+          } @else if (companyError(); as message) {
+            <p class="alert alert-error" role="alert">{{ message }}</p>
+            <button class="btn btn-quiet" type="button" (click)="loadCompanies()">Réessayer</button>
+          } @else if (!companies()?.length) {
+            <p class="alert alert-error" role="alert">Ajoutez une entreprise avant de rattacher un recruteur.</p>
+          } @else {
+            <label for="user-company">Entreprise</label>
+            <select id="user-company" formControlName="companyId" required aria-describedby="user-company-error">
+              <option [ngValue]="null">Choisir une entreprise</option>
+              @for (company of companies(); track company.id) {
+                <option [ngValue]="company.id">{{ company.name }}</option>
+              }
+            </select>
+            <span id="user-company-error" class="hint-error">
+              @if (form.controls.companyId.touched && !form.controls.companyId.value) { Choisissez une entreprise. }
+            </span>
+          }
+        </div>
+      } @else if (role() === 'STUDENT') {
+        <div class="field">
+          <label for="user-school">Établissement (facultatif)</label>
+          <input id="user-school" formControlName="school" />
+        </div>
+        <div class="field">
+          <label for="user-study">Filière (facultatif)</label>
+          <input id="user-study" formControlName="fieldOfStudy" />
+        </div>
+      }
+    </fieldset>
+
+    @if (saveError(); as message) {
+      <p class="alert alert-error" role="alert">{{ message }}</p>
+    }
+    <div class="actions">
+      <button class="btn btn-primary" type="submit" [disabled]="saving() || (role() === 'RECRUITER' && !companies()?.length)">
+        {{ saving() ? 'Enregistrement…' : id() === null ? 'Créer le compte' : 'Enregistrer les modifications' }}
+      </button>
+      @if (!saving()) {
+        <a class="btn btn-quiet" routerLink="/users">Annuler</a>
+      }
+    </div>
+  </form>
+}

@@ -1,0 +1,34 @@
+.back { display: inline-block; margin-bottom: 1rem; color: var(--majorelle); }
+
+form {
+  max-inline-size: 52rem;
+  margin-top: 1rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.full { grid-column: 1 / -1; }
+textarea { resize: vertical; }
+.hint-error:empty { display: none; }
+[aria-invalid='true'] { border-color: var(--corail); }
+.muted { color: var(--encre-douce); font-size: 0.875rem; }
+.company-label { font-size: 0.875rem; font-weight: 600; }
+.company-name { margin: 0; padding: 0.7rem 0; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.actions a { text-decoration: none; }

@@ -2,7 +2,8 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": "6abd722b-3872-40bd-ae16-2d7673bca792"
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -27,17 +28,15 @@
             "styles": [
               "src/styles.css"
             ],
-            "server": "src/main.server.ts",
-            "outputMode": "server",
             "security": {
               "allowedHosts": []
-            },
-            "ssr": {
-              "entry": "src/server.ts"
             }
           },
           "configurations": {
             "production": {
+              "optimization": {
+                "fonts": { "inline": false }
+              },
               "budgets": [
                 {
                   "type": "initial",

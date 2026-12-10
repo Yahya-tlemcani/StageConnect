@@ -1,0 +1,126 @@
+<div class="head">
+  <div>
+    <h2>Offres de stage</h2>
+    <p class="count">
+      @if (result(); as r) {
+        {{ r.totalElements }} {{ r.totalElements > 1 ? 'offres' : 'offre' }}
+      }
+    </p>
+  </div>
+  @if (canCreate()) {
+    <a class="btn btn-primary" routerLink="/offers/new">Nouvelle offre</a>
+  }
+</div>
+
+<form class="filters" [formGroup]="filters" role="search" (submit)="$event.preventDefault()">
+  <div class="field wide">
+    <label class="sr-only" for="f-keyword">Rechercher une offre</label>
+    <input id="f-keyword" type="search" formControlName="keyword"
+           placeholder="Titre, compétence ou entreprise" />
+  </div>
+
+  <div class="field">
+    <label class="sr-only" for="f-type">Type d'offre</label>
+    <select id="f-type" formControlName="type">
+      <option value="">Tous les types</option>
+      @for (t of typeOptions; track t.value) {
+        <option [value]="t.value">{{ t.label }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label class="sr-only" for="f-city">Ville</label>
+    <input id="f-city" formControlName="city" placeholder="Ville" />
+  </div>
+
+  @if (isStaff()) {
+    <div class="field">
+      <label class="sr-only" for="f-status">Statut</label>
+      <select id="f-status" formControlName="status">
+        <option value="">Tous les statuts</option>
+        @for (s of statusOptions; track s.value) {
+          <option [value]="s.value">{{ s.label }}</option>
+        }
+      </select>
+    </div>
+  }
+
+  <div class="field">
+    <label class="sr-only" for="f-sort">Trier par</label>
+    <select id="f-sort" formControlName="sort">
+      <option value="createdAt:desc">Plus récentes</option>
+      <option value="deadline:asc">Date limite la plus proche</option>
+      <option value="title:asc">Titre, de A à Z</option>
+      <option value="city:asc">Ville, de A à Z</option>
+    </select>
+  </div>
+
+  <div class="extras">
+    @if (isRecruiter()) {
+      <label class="check">
+        <input type="checkbox" formControlName="mine" />
+        Seulement celles de mon entreprise
+      </label>
+    }
+    @if (hasActiveFilters()) {
+      <button type="button" class="btn btn-quiet" (click)="resetFilters()">Réinitialiser</button>
+    }
+  </div>
+</form>
+
+@if (error()) {
+  <div class="alert alert-error" role="alert">{{ error() }}</div>
+}
+
+<div class="surface list" [attr.aria-busy]="loading()">
+  @if (loading() && !result()) {
+    <p class="state">Chargement des offres...</p>
+  } @else {
+    @for (o of result()?.content ?? []; track o.id) {
+      <a class="row" [routerLink]="['/offers', o.id]">
+        <div class="main">
+          <h3>{{ o.title }}</h3>
+          <p class="where">{{ o.companyName }}, {{ o.city }}</p>
+        </div>
+
+        <div class="meta">
+          <div class="tags">
+            <span class="badge badge-type">{{ typeLabels[o.type] }}</span>
+            @if (o.status !== 'PUBLISHED') {
+              <span [class]="'badge badge-' + o.status.toLowerCase()">{{ statusLabels[o.status] }}</span>
+            }
+          </div>
+          <p class="facts">
+            {{ o.durationMonths }} mois, {{ o.positions }} {{ o.positions > 1 ? 'places' : 'place' }}
+          </p>
+        </div>
+
+        <div class="deadline">
+          @if (isUrgent(o)) {
+            <span class="urgent">{{ urgentText(o) }}</span>
+          } @else {
+            Avant le {{ o.deadline | date: 'd MMMM y' }}
+          }
+        </div>
+      </a>
+    } @empty {
+      <div class="state">
+        <p>Aucune offre ne correspond à votre recherche.</p>
+        @if (hasActiveFilters()) {
+          <button type="button" class="btn btn-primary" (click)="resetFilters()">Effacer les filtres</button>
+        }
+      </div>
+    }
+  }
+</div>
+
+@if (result(); as r) {
+  @if (r.totalPages > 1) {
+    <nav class="pager" aria-label="Pagination">
+      <button class="btn btn-quiet" type="button" [disabled]="r.first" (click)="goTo(r.page - 1)">Page précédente</button>
+      <span>Page {{ r.page + 1 }} sur {{ r.totalPages }}</span>
+      <button class="btn btn-quiet" type="button" [disabled]="r.last" (click)="goTo(r.page + 1)">Page suivante</button>
+    </nav>
+  }
+}

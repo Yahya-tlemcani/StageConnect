@@ -1,0 +1,50 @@
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="5" y="5" width="16" height="16" />
+          <rect x="5" y="5" width="16" height="16" transform="rotate(45 13 13)" />
+        </g>
+      </svg>
+      <span>StageConnect</span>
+    </div>
+
+    <nav class="nav" aria-label="Navigation principale">
+      @for (item of nav(); track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
+      }
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="hello">
+        <h1>Bonjour, {{ user()?.firstName }}</h1>
+        <p>
+          {{ roleLabel() }}@if (user()?.companyName) { chez {{ user()?.companyName }} }
+        </p>
+      </div>
+
+      <div class="me">
+        <a class="btn btn-quiet notifications" routerLink="/notifications"
+           routerLinkActive="active" ariaCurrentWhenActive="page"
+           [attr.aria-label]="unreadCount() ? 'Notifications (' + unreadCount() + ' non lues)' : 'Notifications'">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+          </svg>
+          @if (unreadCount(); as count) {
+            <span class="unread-count" aria-hidden="true">{{ count > 99 ? '99+' : count }}</span>
+          }
+        </a>
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <button class="btn btn-quiet" type="button" (click)="logout()">Se déconnecter</button>
+      </div>
+    </header>
+
+    <main>
+      <router-outlet />
+    </main>
+  </div>
+</div>

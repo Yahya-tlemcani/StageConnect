@@ -1,0 +1,178 @@
+.auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+}
+
+/* ---------- Panneau d'histoire (gauche) ---------- */
+.story {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2.5rem clamp(2rem, 5vw, 4.5rem);
+  color: #fff;
+  background: linear-gradient(165deg, #2B35C8 0%, #1D26A3 55%, #141845 100%);
+  overflow: hidden;
+}
+
+.story::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--zellige);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(160deg, #000 0%, transparent 75%);
+  pointer-events: none;
+}
+
+.story > * { position: relative; }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+
+.brand svg { color: var(--safran); }
+
+.story h1 {
+  font-size: clamp(2rem, 3.4vw, 3.1rem);
+  max-width: 17ch;
+}
+
+/* ---------- Le fil du parcours ---------- */
+.thread {
+  list-style: none;
+  margin: 2.75rem 0 0;
+  padding: 0;
+}
+
+.thread li {
+  position: relative;
+  padding: 0 0 1.7rem 2.4rem;
+}
+
+.thread li::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 20px;
+  bottom: 0;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.thread li:last-child { padding-bottom: 0; }
+.thread li:last-child::before { display: none; }
+
+.knot {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #fff;
+  animation: knot-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.35s + var(--i) * 0.28s);
+}
+
+.thread li:last-child .knot {
+  background: var(--safran);
+  border-color: var(--safran);
+}
+
+@keyframes knot-in {
+  from { transform: scale(0.3); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.thread strong { display: block; font-weight: 600; }
+.thread small { color: rgba(255, 255, 255, 0.74); font-size: 0.9rem; }
+
+.story-foot {
+  margin: 0;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ---------- Panneau de formulaire (droite) ---------- */
+.panel {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: var(--brume);
+}
+
+.panel-inner { width: min(100%, 26rem); }
+
+.panel h2 { font-size: 2rem; }
+
+.sub {
+  margin: 0.4rem 0 1.75rem;
+  color: var(--encre-douce);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.switch {
+  margin: 1.4rem 0 0;
+  font-size: 0.92rem;
+  color: var(--encre-douce);
+}
+
+.switch a {
+  color: var(--majorelle);
+  font-weight: 600;
+  text-decoration: none;
+}
+.switch a:hover { text-decoration: underline; }
+
+.demo {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--trait);
+}
+
+.demo p {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+  color: var(--encre-douce);
+}
+
+.demo-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.chip {
+  border: 1.5px solid var(--trait);
+  background: #fff;
+  color: var(--encre);
+  border-radius: 999px;
+  padding: 0.4rem 0.95rem;
+  font: 600 0.85rem var(--font-body);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.chip:hover { border-color: var(--majorelle); color: var(--majorelle); }
+
+@media (max-width: 900px) {
+  .auth { grid-template-columns: 1fr; }
+  .story { padding: 1.5rem; gap: 1rem; }
+  .story h1 { font-size: 1.6rem; }
+  .thread, .story-foot { display: none; }
+  .row { grid-template-columns: 1fr; }
+}

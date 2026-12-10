@@ -1,1 +1,138 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --majorelle: #2B35C8;
+  --majorelle-vif: #4A57E8;
+  --nuit: #141845;
+  --brume: #F1F2F8;
+  --papier: #FFFFFF;
+  --encre: #1A1C3D;
+  --encre-douce: #5B5F86;
+  --trait: #DEE0EE;
+  --safran: #F2A62B;
+  --menthe: #138A6B;
+  --corail: #C93C4B;
+
+  --font-display: 'Young Serif', Georgia, serif;
+  --font-body: 'Hanken Grotesk', system-ui, sans-serif;
+
+  --r-control: 10px;
+  --r-surface: 20px;
+  --r-panel: 32px;
+
+  /* Trame zellige : étoile à 8 branches */
+  --zellige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1'%3E%3Crect x='16' y='16' width='40' height='40'/%3E%3Crect x='16' y='16' width='40' height='40' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--encre);
+  background: var(--brume);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--safran);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: var(--r-control);
+  padding: 0.8rem 1.3rem;
+  font: 600 0.95rem var(--font-body);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--majorelle); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--majorelle-vif); }
+.btn-quiet { background: transparent; color: var(--encre-douce); }
+.btn-quiet:hover:not(:disabled) { background: rgba(43, 53, 200, 0.08); color: var(--majorelle); }
+
+/* ---------- Champs de formulaire ---------- */
+.field { display: flex; flex-direction: column; gap: 0.35rem; }
+.field label { font-weight: 600; font-size: 0.875rem; }
+.field input, .field select, .field textarea {
+  font: inherit;
+  color: var(--encre);
+  background: #fff;
+  border: 1.5px solid var(--trait);
+  border-radius: var(--r-control);
+  padding: 0.7rem 0.85rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible {
+  outline: none;
+  border-color: var(--majorelle);
+  box-shadow: 0 0 0 4px rgba(43, 53, 200, 0.14);
+}
+.hint-error { color: var(--corail); font-size: 0.82rem; }
+
+/* ---------- Messages ---------- */
+.alert { padding: 0.75rem 1rem; border-radius: var(--r-control); font-size: 0.92rem; }
+.alert-error { background: #FBE9EB; color: #8E2231; }
+.alert-success { background: #E2F4EE; color: #0B5C46; }
+
+/* ---------- Surfaces et badges ---------- */
+.surface {
+  background: var(--papier);
+  border: 1px solid var(--trait);
+  border-radius: var(--r-surface);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.18rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--brume);
+  color: var(--encre-douce);
+}
+.badge-type { background: rgba(43, 53, 200, 0.1); color: var(--majorelle); }
+.badge-published { background: #E2F4EE; color: #0B5C46; }
+.badge-draft { background: #ECEDF5; color: var(--encre-douce); }
+.badge-closed { background: #FBE9EB; color: #8E2231; }
+
+.btn-danger { background: var(--corail); color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #B02F3D; }
+.btn-quiet.danger { color: var(--corail); }
+.btn-quiet.danger:hover:not(:disabled) { background: #FBE9EB; color: #8E2231; }/* You can add global styles to this file, and also import other style files */

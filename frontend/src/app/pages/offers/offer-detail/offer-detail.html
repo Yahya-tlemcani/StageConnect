@@ -1,0 +1,121 @@
+<a class="back" routerLink="/offers">Retour aux offres</a>
+
+@if (loadError()) {
+  <div class="surface missing">
+    <p>{{ loadError() }}</p>
+    <a class="btn btn-primary" routerLink="/offers">Voir les offres</a>
+  </div>
+} @else if (offer(); as o) {
+  <header class="hero">
+    <div class="tags">
+      <span class="badge badge-type">{{ typeLabels[o.type] }}</span>
+      <span [class]="'badge badge-' + o.status.toLowerCase()">{{ statusLabels[o.status] }}</span>
+    </div>
+    <h2>{{ o.title }}</h2>
+    <p class="where">{{ o.companyName }}, {{ o.city }}</p>
+  </header>
+
+  <div class="layout">
+    <section class="surface content">
+      <h3>Description de la mission</h3>
+      <p class="desc">{{ o.description }}</p>
+
+      @if (skills().length) {
+        <h3>Compétences recherchées</h3>
+        <ul class="skills">
+          @for (s of skills(); track s) {
+            <li>{{ s }}</li>
+          }
+        </ul>
+      }
+    </section>
+
+    <aside class="aside">
+      <dl class="surface facts">
+        <div><dt>Durée</dt><dd>{{ o.durationMonths }} mois</dd></div>
+        <div><dt>Places</dt><dd>{{ o.positions }}</dd></div>
+        <div><dt>Date limite</dt><dd>{{ o.deadline | date: 'd MMMM y' }}</dd></div>
+        <div><dt>Publiée le</dt><dd>{{ o.createdAt | date: 'd MMMM y' }}</dd></div>
+      </dl>
+
+      @if (isStudent()) {
+        <div class="surface panel">
+          @if (myApplication(); as app) {
+            <h3>Votre candidature</h3>
+            <p><span class="badge badge-type">{{ appLabels[app.status] }}</span></p>
+            <p class="muted">Déposée le {{ app.createdAt | date: 'd MMMM y' }}.</p>
+            @if (success()) {
+              <div class="alert alert-success" role="status">{{ success() }}</div>
+            }
+          } @else if (!isOpen()) {
+            <h3>Candidatures fermées</h3>
+            <p class="muted">Cette offre n'accepte plus de candidatures.</p>
+          } @else {
+            <h3>Postuler à cette offre</h3>
+            <form [formGroup]="form" (ngSubmit)="apply()" novalidate>
+              <div class="field">
+                <label for="cv">Votre CV (PDF, 5 Mo maximum)</label>
+                <input id="cv" type="file" accept="application/pdf,.pdf" (change)="onFileChange($event)" />
+                @if (fileError()) {
+                  <span class="hint-error">{{ fileError() }}</span>
+                }
+              </div>
+
+              <div class="field">
+                <label for="coverLetter">Lettre de motivation (facultative)</label>
+                <textarea id="coverLetter" rows="6" formControlName="coverLetter"
+                          placeholder="Dites au recruteur pourquoi cette mission vous correspond."></textarea>
+                @if (form.controls.coverLetter.invalid) {
+                  <span class="hint-error">La lettre ne doit pas dépasser 4000 caractères.</span>
+                }
+              </div>
+
+              @if (formError()) {
+                <div class="alert alert-error" role="alert">{{ formError() }}</div>
+              }
+
+              <button class="btn btn-primary" type="submit" [disabled]="submitting()">
+                {{ submitting() ? 'Envoi en cours...' : 'Envoyer ma candidature' }}
+              </button>
+            </form>
+          }
+        </div>
+      }
+
+      @if (canManage()) {
+        <div class="surface panel">
+          <h3>Gestion de l'offre</h3>
+
+          @if (notice()) {
+            <div class="alert alert-success" role="status">{{ notice() }}</div>
+          }
+          @if (actionError()) {
+            <div class="alert alert-error" role="alert">{{ actionError() }}</div>
+          }
+
+          <div class="actions">
+            @if (o.status !== 'CLOSED' && !busy() && !confirmingDelete()) {
+              <a class="btn btn-quiet" [routerLink]="['/offers', o.id, 'edit']">Modifier l’offre</a>
+            }
+            @if (o.status === 'DRAFT') {
+              <button class="btn btn-primary" type="button" [disabled]="busy()" (click)="publish()">Publier l'offre</button>
+            }
+            @if (o.status === 'PUBLISHED') {
+              <button class="btn btn-primary" type="button" [disabled]="busy()" (click)="close()">Clôturer l'offre</button>
+            }
+
+            @if (!confirmingDelete()) {
+              <button class="btn btn-quiet danger" type="button" (click)="confirmingDelete.set(true)">Supprimer l'offre</button>
+            } @else {
+              <p class="muted">Supprimer définitivement cette offre ?</p>
+              <button class="btn btn-danger" type="button" [disabled]="busy()" (click)="remove()">Confirmer la suppression</button>
+              <button class="btn btn-quiet" type="button" (click)="confirmingDelete.set(false)">Annuler</button>
+            }
+          </div>
+        </div>
+      }
+    </aside>
+  </div>
+} @else {
+  <p class="muted">Chargement de l'offre...</p>
+}

@@ -1,0 +1,30 @@
+.heading, .account, .actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; }
+.heading, .account { justify-content: space-between; align-items: center; }
+.actions { align-items: center; }
+.btn { text-decoration: none; }
+.accounts { padding: 0; list-style: none; }
+.account { padding: 1rem 1.25rem; }
+.account + .account { border-top: 1px solid var(--trait); }
+.identity { flex: 1 1 16rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.meta { margin: 0.25rem 0 0; color: var(--encre-douce); }
+.back { display: inline-block; margin-bottom: 1rem; color: var(--majorelle); }
+
+.user-form {
+  max-inline-size: 52rem;
+  margin-top: 1rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field > span { font-size: 0.875rem; }
+.hint-error:empty { display: none; }
+.user-form .actions { margin-top: 1.5rem; }

@@ -1,0 +1,56 @@
+<header class="heading">
+  <h2>Utilisateurs</h2>
+  <a class="btn btn-primary" routerLink="/users/new">Nouvel utilisateur</a>
+</header>
+
+@if (loading()) {
+  <p role="status">Chargement des utilisateurs…</p>
+} @else if (loadError(); as message) {
+  <p class="alert alert-error" role="alert">{{ message }}</p>
+  <button class="btn btn-quiet" type="button" (click)="load()">Réessayer</button>
+} @else if (!users().length) {
+  <p>Aucun utilisateur enregistré.</p>
+} @else {
+  @if (notice(); as message) {
+    <p class="alert alert-success" role="status">{{ message }}</p>
+  }
+  @if (actionError(); as message) {
+    <p class="alert alert-error" role="alert">{{ message }}</p>
+  }
+
+  <ul class="accounts surface">
+    @for (user of users(); track user.id) {
+      <li class="account">
+        <div class="identity">
+          <h3>{{ user.firstName }} {{ user.lastName }}</h3>
+          <p class="meta">{{ user.email }}</p>
+          <p class="meta">{{ roleLabels[user.role] }}@if (user.companyName) { · {{ user.companyName }} }</p>
+        </div>
+
+        <span class="badge" [class.badge-published]="user.enabled" [class.badge-closed]="!user.enabled">
+          {{ user.enabled ? 'Actif' : 'Désactivé' }}
+        </span>
+
+        <div class="actions">
+          <a class="btn btn-quiet" [routerLink]="['/users', user.id, 'edit']"
+             [attr.aria-label]="'Modifier le compte de ' + user.firstName + ' ' + user.lastName">Modifier</a>
+          @if (user.id !== currentUser()?.id) {
+            @if (pendingId() === user.id) {
+              <span role="status">Mise à jour…</span>
+            } @else if (!user.enabled) {
+              <button class="btn btn-quiet" type="button" [disabled]="pendingId() !== null"
+                      (click)="setEnabled(user, true)">Activer</button>
+            } @else if (confirmDisableId() === user.id) {
+              <button class="btn btn-danger" type="button" [disabled]="pendingId() !== null"
+                      (click)="setEnabled(user, false)">Confirmer la désactivation</button>
+              <button class="btn btn-quiet" type="button" (click)="confirmDisableId.set(null)">Annuler</button>
+            } @else {
+              <button class="btn btn-quiet danger" type="button" [disabled]="pendingId() !== null"
+                      (click)="confirmDisableId.set(user.id)">Désactiver</button>
+            }
+          }
+        </div>
+      </li>
+    }
+  </ul>
+}

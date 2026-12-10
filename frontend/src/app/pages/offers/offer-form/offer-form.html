@@ -1,0 +1,106 @@
+<a class="back" [routerLink]="backLink()">{{ offerId() === null ? 'Retour aux offres' : 'Retour à l’offre' }}</a>
+<h2>{{ offerId() === null ? 'Nouvelle offre de stage' : 'Modifier l’offre' }}</h2>
+
+@if (loading()) {
+  <p role="status">Chargement du formulaire…</p>
+} @else if (loadError(); as message) {
+  <p class="alert alert-error" role="alert">{{ message }}</p>
+} @else if (isAdmin && companies().length === 0) {
+  <p class="alert alert-error" role="alert">Aucune entreprise n’est disponible pour cette offre.</p>
+} @else {
+  <form class="surface" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset [disabled]="saving()">
+      <legend class="sr-only">Informations de l’offre</legend>
+
+      <div class="field full">
+        <label for="offer-title">Titre</label>
+        <input id="offer-title" formControlName="title" maxlength="150" required
+               [attr.aria-invalid]="!!fieldError('title')" aria-describedby="offer-title-error" />
+        <span id="offer-title-error" class="hint-error">{{ fieldError('title') }}</span>
+      </div>
+
+      <div class="field">
+        <label for="offer-city">Ville</label>
+        <input id="offer-city" formControlName="city" required
+               [attr.aria-invalid]="!!fieldError('city')" aria-describedby="offer-city-error" />
+        <span id="offer-city-error" class="hint-error">{{ fieldError('city') }}</span>
+      </div>
+      <div class="field">
+        <label for="offer-type">Type de stage</label>
+        <select id="offer-type" formControlName="type" required
+                [attr.aria-invalid]="!!fieldError('type')" aria-describedby="offer-type-error">
+          <option value="">Choisir un type</option>
+          @for (type of typeOptions; track type[0]) {
+            <option [value]="type[0]">{{ type[1] }}</option>
+          }
+        </select>
+        <span id="offer-type-error" class="hint-error">{{ fieldError('type') }}</span>
+      </div>
+
+      <div class="field full">
+        <label for="offer-description">Description de la mission</label>
+        <textarea id="offer-description" formControlName="description" rows="6" maxlength="4000" required
+                  [attr.aria-invalid]="!!fieldError('description')" aria-describedby="offer-description-error"></textarea>
+        <span id="offer-description-error" class="hint-error">{{ fieldError('description') }}</span>
+      </div>
+      <div class="field full">
+        <label for="offer-skills">Compétences recherchées (facultatif)</label>
+        <textarea id="offer-skills" formControlName="requiredSkills" rows="2" maxlength="1000"
+                  aria-describedby="offer-skills-help offer-skills-error"
+                  [attr.aria-invalid]="!!fieldError('requiredSkills')"></textarea>
+        <span id="offer-skills-help" class="muted">Séparez les compétences par des virgules.</span>
+        <span id="offer-skills-error" class="hint-error">{{ fieldError('requiredSkills') }}</span>
+      </div>
+
+      <div class="field">
+        <label for="offer-duration">Durée en mois</label>
+        <input id="offer-duration" type="number" formControlName="durationMonths" min="1" max="24" step="1" required
+               [attr.aria-invalid]="!!fieldError('durationMonths')" aria-describedby="offer-duration-error" />
+        <span id="offer-duration-error" class="hint-error">{{ fieldError('durationMonths') }}</span>
+      </div>
+      <div class="field">
+        <label for="offer-positions">Nombre de places</label>
+        <input id="offer-positions" type="number" formControlName="positions" min="1" step="1" required
+               [attr.aria-invalid]="!!fieldError('positions')" aria-describedby="offer-positions-error" />
+        <span id="offer-positions-error" class="hint-error">{{ fieldError('positions') }}</span>
+      </div>
+      <div class="field">
+        <label for="offer-deadline">Date limite de candidature</label>
+        <input id="offer-deadline" type="date" formControlName="deadline" [min]="today" required
+               [attr.aria-invalid]="!!fieldError('deadline')" aria-describedby="offer-deadline-error" />
+        <span id="offer-deadline-error" class="hint-error">{{ fieldError('deadline') }}</span>
+      </div>
+
+      @if (isAdmin) {
+        <div class="field">
+          <label for="offer-company">Entreprise</label>
+          <select id="offer-company" formControlName="companyId" required
+                  [attr.aria-invalid]="!!fieldError('companyId')" aria-describedby="offer-company-error">
+            <option [ngValue]="null">Choisir une entreprise</option>
+            @for (company of companies(); track company.id) {
+              <option [ngValue]="company.id">{{ company.name }}</option>
+            }
+          </select>
+          <span id="offer-company-error" class="hint-error">{{ fieldError('companyId') }}</span>
+        </div>
+      } @else if (companyName) {
+        <div class="field">
+          <span class="company-label">Entreprise</span>
+          <p class="company-name">{{ companyName }}</p>
+        </div>
+      }
+    </fieldset>
+
+    @if (submitError(); as message) {
+      <p class="alert alert-error" role="alert">{{ message }}</p>
+    }
+    <div class="actions">
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Enregistrement…' : offerId() === null ? 'Créer le brouillon' : 'Enregistrer les modifications' }}
+      </button>
+      @if (!saving()) {
+        <a class="btn btn-quiet" [routerLink]="backLink()">Annuler</a>
+      }
+    </div>
+  </form>
+}
